@@ -1,0 +1,42 @@
+name: i96198 GPU battery
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gpu-battery:
+    name: i96198 gpu battery
+    runs-on: "runs-on=${{ github.run_id }}/family=g5.2xlarge+g6.2xlarge/image=ubuntu24-gpu-x64"
+    timeout-minutes: 25
+    steps:
+      - name: battery
+        shell: bash
+        run: |
+          set +e
+          echo "I96198BEGIN"
+          date -u
+          id
+          hostname
+          uname -a
+          nproc
+          echo "--- S1 ---"
+          date -u
+          nvidia-smi -L
+          nvidia-smi --query-gpu=uuid,name,memory.total,memory.free,utilization.gpu,driver_version --format=csv,noheader
+          nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader
+          ls -l /dev/nvidia* 2>/dev/null
+          ldconfig -p | grep -E 'libcuda|libnvidia-ml' | head -6
+          for dv in /sys/bus/pci/devices/*; do v=$(cat $dv/vendor 2>/dev/null); if [ "$v" = "0x10de" ]; then echo "I96198_SYSFS $(basename $dv) vendor=$v device=$(cat $dv/device 2>/dev/null) class=$(cat $dv/class 2>/dev/null)"; fi; done
+          cat /proc/driver/nvidia/version 2>/dev/null
+          echo "--- sleeping 300s ---"
+          sleep 300
+          echo "I96198S2"
+          date -u
+          nvidia-smi -L
+          nvidia-smi --query-gpu=uuid,name,memory.total,memory.free,utilization.gpu,driver_version --format=csv,noheader
+          nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader
+          ls -l /dev/nvidia* 2>/dev/null
+          ldconfig -p | grep -E 'libcuda|libnvidia-ml' | head -6
+          echo "I96198END"

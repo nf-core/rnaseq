@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PR #2002](https://github.com/nf-core/rnaseq/pull/2002) - Use per-sample temporary folders for RSEM and dupRadar in the AWS full test, so concurrent tasks on one instance no longer share `/tmp` and delete each other's RSEM temp files
 - [PR #2003](https://github.com/nf-core/rnaseq/pull/2003) - Bump version to 3.29.0dev after release 3.28.0; flip the MultiQC report links and RO-Crate URL/version back to dev, and correct the 3.28.0 release date
 - [PR #2008](https://github.com/nf-core/rnaseq/pull/2008) - Update `trimgalore` module to 2.7.0 ([nf-core/modules#13942](https://github.com/nf-core/modules/pull/13942))
+- [PR #2009](https://github.com/nf-core/rnaseq/pull/2009) - Let Trim Galore write the raw FastQC reports itself on 12 cpus, keeping the separate FastQC process for `--skip_trimming` and UMI extraction
 
 ### Software dependencies
 

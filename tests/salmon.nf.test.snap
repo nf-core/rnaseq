@@ -1,7 +1,7 @@
 {
     "Params: --pseudo_aligner salmon --skip_alignment --skip_quantification_merge": {
         "content": [
-            63,
+            58,
             {
                 "BBMAP_BBSPLIT": {
                     "bbmap": "39.18"
@@ -20,9 +20,6 @@
                 },
                 "EAUTILS_GTF2BED": {
                     "perl": "5.26.2"
-                },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
                 },
                 "FASTQC_FILTERED": {
                     "fastqc": "0.13.0"
@@ -1276,7 +1273,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,4d51f32d84d92ddd7562f5ed80d36dd5",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,7f27140a39819b885b5881065c8db212",
                 "multiqc_citations.txt:md5,bfa3f528994b58e4bf2e62a89b36a8b9",
-                "multiqc_fastqc_fastqc_raw.txt:md5,84840d429b518961a9b11e31db297729",
+                "multiqc_fastqc_fastqc_raw.txt:md5,53cac3326add0b5bc2fd8727a462a734",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,71cbe81a9c09f27b13516bd4fc64840b",
                 "multiqc_trim_galore.txt:md5,243d490aa4fa7726324e374bfd4033f1",
                 "trim_galore_adapter_length_plot.txt:md5,8ae07bd0f42414de95c04eb8b65d9611",
@@ -1308,7 +1305,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,024b40b0922ff5708819af75812f4e2e",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,e3b96ad349501004d4b49e89691ec674",
                 "multiqc_citations.txt:md5,bfa3f528994b58e4bf2e62a89b36a8b9",
-                "multiqc_fastqc_fastqc_raw.txt:md5,e9854fe1761ee92787fc9a81eff9bc55",
+                "multiqc_fastqc_fastqc_raw.txt:md5,5735e22eb1ba762a2fa69e621c1378b0",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,a3f75c0c565ffcc3710105225e36373d",
                 "multiqc_trim_galore.txt:md5,2acd950c6c6108e74e71010cd277d629",
                 "trim_galore_adapter_length_plot.txt:md5,ca69a066488180b6aae99689c149b882",
@@ -1339,7 +1336,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,9d59c840cc5ba264598b7c030e20d6c0",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,b12faac164e47c1519a1842c19044041",
                 "multiqc_citations.txt:md5,bfa3f528994b58e4bf2e62a89b36a8b9",
-                "multiqc_fastqc_fastqc_raw.txt:md5,8bf010c24bc3103c7befc1dd02a2a93b",
+                "multiqc_fastqc_fastqc_raw.txt:md5,dd1d19f0acda0fb624a935e19a482350",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,c0d3a22425aa2e9a117661e1ed4c4603",
                 "multiqc_trim_galore.txt:md5,536021d2e996a51329cba064d61f5150",
                 "trim_galore_adapter_length_plot.txt:md5,c6294d92085dd6ab1d2067b22957e246",
@@ -1370,7 +1367,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,05257a3a4210c8e91fd3b511845dc432",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,6377b9aa4b82d94ae9ed522b1619687f",
                 "multiqc_citations.txt:md5,bfa3f528994b58e4bf2e62a89b36a8b9",
-                "multiqc_fastqc_fastqc_raw.txt:md5,126678a0b2c64ffc92a430af66010c9b",
+                "multiqc_fastqc_fastqc_raw.txt:md5,220baea960ad344c4f27cc312ee49238",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,edbe7a5bd5f0fe8df541ada4030d4429",
                 "multiqc_trim_galore.txt:md5,87f2d6a1a40fe67e7ca00b2e07560359",
                 "trim_galore_adapter_length_plot.txt:md5,d272ac5827391051f5ac11f3c58b9ee1",
@@ -1402,7 +1399,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,928fe0726e385faa28dc234eeda58b1b",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,a6247d8725b2aa7ecc6b26dcf97f7544",
                 "multiqc_citations.txt:md5,bfa3f528994b58e4bf2e62a89b36a8b9",
-                "multiqc_fastqc_fastqc_raw.txt:md5,2d8f59b3f0b6751b3df325c1a0e80525",
+                "multiqc_fastqc_fastqc_raw.txt:md5,6401412f9307f2efce85bee8679bc9eb",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,717b0fce767a51f31ccb2ad5def9c7a0",
                 "multiqc_trim_galore.txt:md5,645565b3e91a4eb1400c0c086de005e8",
                 "trim_galore_adapter_length_plot.txt:md5,a4dd02c2da8d9912881d5482cd642be3",
@@ -1793,7 +1790,7 @@
     },
     "Params: --pseudo_aligner salmon --skip_alignment --skip_quantification_merge - stub": {
         "content": [
-            30,
+            25,
             {
                 "BBMAP_BBSPLIT": {
                     "bbmap": "39.18"
@@ -1809,9 +1806,6 @@
                 },
                 "EAUTILS_GTF2BED": {
                     "perl": "5.26.2"
-                },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
                 },
                 "FQ_LINT": {
                     "fq": "0.12.0"
@@ -1836,8 +1830,6 @@
                 "RAP1_IAA_30M_REP1",
                 "RAP1_IAA_30M_REP1/fastqc",
                 "RAP1_IAA_30M_REP1/fastqc/raw",
-                "RAP1_IAA_30M_REP1/fastqc/raw/RAP1_IAA_30M_REP1_raw.html",
-                "RAP1_IAA_30M_REP1/fastqc/raw/RAP1_IAA_30M_REP1_raw.zip",
                 "RAP1_IAA_30M_REP1/fastqc/trim",
                 "RAP1_IAA_30M_REP1/fq_lint",
                 "RAP1_IAA_30M_REP1/fq_lint/raw",
@@ -1854,8 +1846,6 @@
                 "RAP1_UNINDUCED_REP1",
                 "RAP1_UNINDUCED_REP1/fastqc",
                 "RAP1_UNINDUCED_REP1/fastqc/raw",
-                "RAP1_UNINDUCED_REP1/fastqc/raw/RAP1_UNINDUCED_REP1_raw.html",
-                "RAP1_UNINDUCED_REP1/fastqc/raw/RAP1_UNINDUCED_REP1_raw.zip",
                 "RAP1_UNINDUCED_REP1/fastqc/trim",
                 "RAP1_UNINDUCED_REP1/fq_lint",
                 "RAP1_UNINDUCED_REP1/fq_lint/raw",
@@ -1871,8 +1861,6 @@
                 "RAP1_UNINDUCED_REP2",
                 "RAP1_UNINDUCED_REP2/fastqc",
                 "RAP1_UNINDUCED_REP2/fastqc/raw",
-                "RAP1_UNINDUCED_REP2/fastqc/raw/RAP1_UNINDUCED_REP2_raw.html",
-                "RAP1_UNINDUCED_REP2/fastqc/raw/RAP1_UNINDUCED_REP2_raw.zip",
                 "RAP1_UNINDUCED_REP2/fastqc/trim",
                 "RAP1_UNINDUCED_REP2/fq_lint",
                 "RAP1_UNINDUCED_REP2/fq_lint/raw",
@@ -1888,8 +1876,6 @@
                 "WT_REP1",
                 "WT_REP1/fastqc",
                 "WT_REP1/fastqc/raw",
-                "WT_REP1/fastqc/raw/WT_REP1_raw.html",
-                "WT_REP1/fastqc/raw/WT_REP1_raw.zip",
                 "WT_REP1/fastqc/trim",
                 "WT_REP1/fq_lint",
                 "WT_REP1/fq_lint/raw",
@@ -1906,8 +1892,6 @@
                 "WT_REP2",
                 "WT_REP2/fastqc",
                 "WT_REP2/fastqc/raw",
-                "WT_REP2/fastqc/raw/WT_REP2_raw.html",
-                "WT_REP2/fastqc/raw/WT_REP2_raw.zip",
                 "WT_REP2/fastqc/trim",
                 "WT_REP2/fq_lint",
                 "WT_REP2/fq_lint/raw",

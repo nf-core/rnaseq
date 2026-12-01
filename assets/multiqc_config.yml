@@ -149,6 +149,8 @@ module_order:
       info: "This section of the report shows FastQC results after adapter trimming."
       path_filters:
         - "*_trimmed*fastqc.zip"
+      path_filters_exclude:
+        - "*_raw_fastqc.zip"
   - bowtie2:
       anchor: "bowtie2_rrna"
       name: "Bowtie2 (rRNA removal)"

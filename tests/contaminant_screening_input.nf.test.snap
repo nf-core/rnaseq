@@ -1,7 +1,7 @@
 {
     "Params: contaminant screening raw input - stub": {
         "content": [
-            32,
+            27,
             {
                 "BBMAP_BBSPLIT": {
                     "bbmap": "39.18"
@@ -17,9 +17,6 @@
                 },
                 "EAUTILS_GTF2BED": {
                     "perl": "5.26.2"
-                },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
                 },
                 "FQ_LINT": {
                     "fq": "0.12.0"
@@ -46,16 +43,6 @@
             [
                 "fastqc",
                 "fastqc/raw",
-                "fastqc/raw/RAP1_IAA_30M_REP1_raw.html",
-                "fastqc/raw/RAP1_IAA_30M_REP1_raw.zip",
-                "fastqc/raw/RAP1_UNINDUCED_REP1_raw.html",
-                "fastqc/raw/RAP1_UNINDUCED_REP1_raw.zip",
-                "fastqc/raw/RAP1_UNINDUCED_REP2_raw.html",
-                "fastqc/raw/RAP1_UNINDUCED_REP2_raw.zip",
-                "fastqc/raw/WT_REP1_raw.html",
-                "fastqc/raw/WT_REP1_raw.zip",
-                "fastqc/raw/WT_REP2_raw.html",
-                "fastqc/raw/WT_REP2_raw.zip",
                 "fastqc/trim",
                 "fq_lint",
                 "fq_lint/raw",
@@ -103,7 +90,7 @@
     },
     "Params: contaminant screening unmapped input - stub": {
         "content": [
-            29,
+            24,
             {
                 "BBMAP_BBSPLIT": {
                     "bbmap": "39.18"
@@ -119,9 +106,6 @@
                 },
                 "EAUTILS_GTF2BED": {
                     "perl": "5.26.2"
-                },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
                 },
                 "FQ_LINT": {
                     "fq": "0.12.0"
@@ -155,16 +139,6 @@
             [
                 "fastqc",
                 "fastqc/raw",
-                "fastqc/raw/RAP1_IAA_30M_REP1_raw.html",
-                "fastqc/raw/RAP1_IAA_30M_REP1_raw.zip",
-                "fastqc/raw/RAP1_UNINDUCED_REP1_raw.html",
-                "fastqc/raw/RAP1_UNINDUCED_REP1_raw.zip",
-                "fastqc/raw/RAP1_UNINDUCED_REP2_raw.html",
-                "fastqc/raw/RAP1_UNINDUCED_REP2_raw.zip",
-                "fastqc/raw/WT_REP1_raw.html",
-                "fastqc/raw/WT_REP1_raw.zip",
-                "fastqc/raw/WT_REP2_raw.html",
-                "fastqc/raw/WT_REP2_raw.zip",
                 "fastqc/trim",
                 "fq_lint",
                 "fq_lint/raw",
@@ -204,7 +178,7 @@
     },
     "Params: contaminant screening trim_only input - stub": {
         "content": [
-            27,
+            22,
             {
                 "BBMAP_BBSPLIT": {
                     "bbmap": "39.18"
@@ -220,9 +194,6 @@
                 },
                 "EAUTILS_GTF2BED": {
                     "perl": "5.26.2"
-                },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
                 },
                 "FQ_LINT": {
                     "fq": "0.12.0"
@@ -249,16 +220,6 @@
             [
                 "fastqc",
                 "fastqc/raw",
-                "fastqc/raw/RAP1_IAA_30M_REP1_raw.html",
-                "fastqc/raw/RAP1_IAA_30M_REP1_raw.zip",
-                "fastqc/raw/RAP1_UNINDUCED_REP1_raw.html",
-                "fastqc/raw/RAP1_UNINDUCED_REP1_raw.zip",
-                "fastqc/raw/RAP1_UNINDUCED_REP2_raw.html",
-                "fastqc/raw/RAP1_UNINDUCED_REP2_raw.zip",
-                "fastqc/raw/WT_REP1_raw.html",
-                "fastqc/raw/WT_REP1_raw.zip",
-                "fastqc/raw/WT_REP2_raw.html",
-                "fastqc/raw/WT_REP2_raw.zip",
                 "fastqc/trim",
                 "fq_lint",
                 "fq_lint/raw",
@@ -297,7 +258,7 @@
     },
     "Params: contaminant_screening_input=trimmed screens pre-alignment reads": {
         "content": [
-            190,
+            185,
             {
                 "BBMAP_BBSPLIT": {
                     "bbmap": "39.18"
@@ -330,9 +291,6 @@
                 },
                 "EAUTILS_GTF2BED": {
                     "perl": "5.26.2"
-                },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
                 },
                 "FASTQC_FILTERED": {
                     "fastqc": "0.13.0"
@@ -1584,7 +1542,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,9fd642bdd1da354f296bb8092205608f",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,0758257b497283b1ef28171e694db6db",
                 "multiqc_citations.txt:md5,5299f1cdc72ec0c55c437ecdf73271ab",
-                "multiqc_fastqc_fastqc_raw.txt:md5,46e017b5949b50883831bc40f06a1a1d",
+                "multiqc_fastqc_fastqc_raw.txt:md5,dc09d581dcfaff3d09b63a21af1dcfd4",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,8dd64e709b753ed613bfdc77d43aae20",
                 "multiqc_featurecounts_biotype_plot.txt:md5,fb9db2fca737fbdcd1a921e683805d77",
                 "multiqc_samtools_idxstats.txt:md5,8b8f6cb092004918c18319a8cd64eb4c",
@@ -1692,7 +1650,7 @@
     },
     "Params: contaminant_screening_input=unmapped (default) screens post-alignment reads": {
         "content": [
-            190,
+            185,
             {
                 "BBMAP_BBSPLIT": {
                     "bbmap": "39.18"
@@ -1725,9 +1683,6 @@
                 },
                 "EAUTILS_GTF2BED": {
                     "perl": "5.26.2"
-                },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
                 },
                 "FASTQC_FILTERED": {
                     "fastqc": "0.13.0"
@@ -2979,7 +2934,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,9fd642bdd1da354f296bb8092205608f",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,0758257b497283b1ef28171e694db6db",
                 "multiqc_citations.txt:md5,5299f1cdc72ec0c55c437ecdf73271ab",
-                "multiqc_fastqc_fastqc_raw.txt:md5,46e017b5949b50883831bc40f06a1a1d",
+                "multiqc_fastqc_fastqc_raw.txt:md5,dc09d581dcfaff3d09b63a21af1dcfd4",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,8dd64e709b753ed613bfdc77d43aae20",
                 "multiqc_featurecounts_biotype_plot.txt:md5,fb9db2fca737fbdcd1a921e683805d77",
                 "multiqc_samtools_idxstats.txt:md5,8b8f6cb092004918c18319a8cd64eb4c",
@@ -3087,7 +3042,7 @@
     },
     "Params: contaminant screening trimmed input with skip_alignment - stub": {
         "content": [
-            27,
+            22,
             {
                 "BBMAP_BBSPLIT": {
                     "bbmap": "39.18"
@@ -3103,9 +3058,6 @@
                 },
                 "EAUTILS_GTF2BED": {
                     "perl": "5.26.2"
-                },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
                 },
                 "FQ_LINT": {
                     "fq": "0.12.0"
@@ -3132,16 +3084,6 @@
             [
                 "fastqc",
                 "fastqc/raw",
-                "fastqc/raw/RAP1_IAA_30M_REP1_raw.html",
-                "fastqc/raw/RAP1_IAA_30M_REP1_raw.zip",
-                "fastqc/raw/RAP1_UNINDUCED_REP1_raw.html",
-                "fastqc/raw/RAP1_UNINDUCED_REP1_raw.zip",
-                "fastqc/raw/RAP1_UNINDUCED_REP2_raw.html",
-                "fastqc/raw/RAP1_UNINDUCED_REP2_raw.zip",
-                "fastqc/raw/WT_REP1_raw.html",
-                "fastqc/raw/WT_REP1_raw.zip",
-                "fastqc/raw/WT_REP2_raw.html",
-                "fastqc/raw/WT_REP2_raw.zip",
                 "fastqc/trim",
                 "fq_lint",
                 "fq_lint/raw",

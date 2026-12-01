@@ -123,7 +123,7 @@
                     "subread": "2.1.1"
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.3.0"
+                    "trimgalore": "2.7.0"
                 },
                 "TXIMETA_TXIMPORT": {
                     "bioconductor-tximeta": "1.20.1"
@@ -1155,7 +1155,7 @@
                 "fastqc_raw_sequence_counts_plot.txt:md5,cbae4979d5db66d3b894abcf8d1c453c",
                 "fastqc_raw_sequence_duplication_levels_plot.txt:md5,8812cee16f6ca65e2c33635754de1772",
                 "fastqc_trimmed-status-check-heatmap.txt:md5,1913b4c077a341437475c758fb119559",
-                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,6a7c50868a36ca6052e9f4adba6b8567",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,b2d1b8733858b6c0cedfb23bf2834878",
                 "fastqc_trimmed_per_base_n_content_plot.txt:md5,0cdd698fb9a2a4987572b9b4e8c8990e",
                 "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,82a9073151a413efbb0f11be8d0db1f2",
                 "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,08b43a02f34a3afa7eaddef602cdcafd",
@@ -1165,13 +1165,13 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,b106d8ee7b83efe237afb862ebbe2f47",
                 "multiqc_citations.txt:md5,f2ec215df4414fd85f2d03dce1ac05a3",
                 "multiqc_fastqc_fastqc_raw.txt:md5,46e017b5949b50883831bc40f06a1a1d",
-                "multiqc_fastqc_fastqc_trimmed.txt:md5,a8a003b61b03295c416f3eb66c1cca65",
+                "multiqc_fastqc_fastqc_trimmed.txt:md5,70d7afd1c9f522978bdbd0bd703a8ca2",
                 "multiqc_featurecounts_biotype_plot.txt:md5,e17f2ad2ad0a6bd4c6270542c6b9d5ee",
                 "multiqc_samtools_idxstats.txt:md5,8117dd78c10a03ed758bc7be0e856347",
                 "multiqc_strand_check_composition_bargraph.txt:md5,fc305f519b84229cd135a4215c7f95fe",
                 "multiqc_strand_check_composition_bargraph_1.txt:md5,27adc6abf5eb351ff5024cd480250f00",
                 "multiqc_strand_check_summary_table.txt:md5,a20a88615939083c4475f4d3cf779268",
-                "multiqc_trim_galore.txt:md5,fb26eafffc7d62cd116b28fb0c3576fb",
+                "multiqc_trim_galore.txt:md5,376755d24b6d5e8a7522d7dfca2fe82c",
                 "multiqc_umitools_extract.txt:md5,f725988a4067b50d0f7dc3661a356ccf",
                 "rseqc_infer_experiment_plot.txt:md5,74dd695a63e8e487bcd57a4db398cc79",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,75acd04232d1804b5f960ee4c5db4722",
@@ -1385,7 +1385,7 @@
                     "subread": "2.1.1"
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.3.0"
+                    "trimgalore": "2.7.0"
                 },
                 "TXIMETA_TXIMPORT": {
                     "bioconductor-tximeta": "1.20.1"
@@ -2448,7 +2448,7 @@
                 "fastqc_raw_sequence_counts_plot.txt:md5,cbae4979d5db66d3b894abcf8d1c453c",
                 "fastqc_raw_sequence_duplication_levels_plot.txt:md5,8812cee16f6ca65e2c33635754de1772",
                 "fastqc_trimmed-status-check-heatmap.txt:md5,1913b4c077a341437475c758fb119559",
-                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,6a7c50868a36ca6052e9f4adba6b8567",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,b2d1b8733858b6c0cedfb23bf2834878",
                 "fastqc_trimmed_per_base_n_content_plot.txt:md5,0cdd698fb9a2a4987572b9b4e8c8990e",
                 "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,82a9073151a413efbb0f11be8d0db1f2",
                 "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,08b43a02f34a3afa7eaddef602cdcafd",
@@ -2458,13 +2458,13 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,b106d8ee7b83efe237afb862ebbe2f47",
                 "multiqc_citations.txt:md5,bbfc3fa02b5ea62172985f086563cfd5",
                 "multiqc_fastqc_fastqc_raw.txt:md5,46e017b5949b50883831bc40f06a1a1d",
-                "multiqc_fastqc_fastqc_trimmed.txt:md5,a8a003b61b03295c416f3eb66c1cca65",
+                "multiqc_fastqc_fastqc_trimmed.txt:md5,70d7afd1c9f522978bdbd0bd703a8ca2",
                 "multiqc_featurecounts_biotype_plot.txt:md5,331463958ffee645b8a27fe7434161c1",
                 "multiqc_samtools_idxstats.txt:md5,f4f3533bfb9996f86f76d4a995554080",
                 "multiqc_strand_check_composition_bargraph.txt:md5,d576966ca96a634cb80ef696526e4e14",
                 "multiqc_strand_check_composition_bargraph_1.txt:md5,27adc6abf5eb351ff5024cd480250f00",
                 "multiqc_strand_check_summary_table.txt:md5,da07394768897a2811fccceafd659399",
-                "multiqc_trim_galore.txt:md5,fb26eafffc7d62cd116b28fb0c3576fb",
+                "multiqc_trim_galore.txt:md5,376755d24b6d5e8a7522d7dfca2fe82c",
                 "multiqc_umitools_extract.txt:md5,f725988a4067b50d0f7dc3661a356ccf",
                 "rseqc_infer_experiment_plot.txt:md5,ad684fd7b58448daee59c6404b477774",
                 "samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt:md5,75acd04232d1804b5f960ee4c5db4722",
@@ -2674,7 +2674,7 @@
                     "subread": "2.1.1"
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.3.0"
+                    "trimgalore": "2.7.0"
                 },
                 "UMICOLLAPSE": {
                     "umicollapse": "1.1.0-0"
@@ -3532,7 +3532,7 @@
                 "fastqc_raw_sequence_counts_plot.txt:md5,cbae4979d5db66d3b894abcf8d1c453c",
                 "fastqc_raw_sequence_duplication_levels_plot.txt:md5,8812cee16f6ca65e2c33635754de1772",
                 "fastqc_trimmed-status-check-heatmap.txt:md5,1913b4c077a341437475c758fb119559",
-                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,6a7c50868a36ca6052e9f4adba6b8567",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,b2d1b8733858b6c0cedfb23bf2834878",
                 "fastqc_trimmed_per_base_n_content_plot.txt:md5,0cdd698fb9a2a4987572b9b4e8c8990e",
                 "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,82a9073151a413efbb0f11be8d0db1f2",
                 "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,08b43a02f34a3afa7eaddef602cdcafd",
@@ -3542,13 +3542,13 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,b106d8ee7b83efe237afb862ebbe2f47",
                 "multiqc_citations.txt:md5,0dc0e6759d2bcf88ba3e2efcbc95ae38",
                 "multiqc_fastqc_fastqc_raw.txt:md5,46e017b5949b50883831bc40f06a1a1d",
-                "multiqc_fastqc_fastqc_trimmed.txt:md5,a8a003b61b03295c416f3eb66c1cca65",
+                "multiqc_fastqc_fastqc_trimmed.txt:md5,70d7afd1c9f522978bdbd0bd703a8ca2",
                 "multiqc_featurecounts_biotype_plot.txt:md5,aa03c08d5d2fba14d6770085bc042dbc",
                 "multiqc_samtools_idxstats.txt:md5,35fe3b73df5ab19b53c117d3269e7e72",
                 "multiqc_strand_check_composition_bargraph.txt:md5,5b71948a2c4d589a881870871b517c7c",
                 "multiqc_strand_check_composition_bargraph_1.txt:md5,27adc6abf5eb351ff5024cd480250f00",
                 "multiqc_strand_check_summary_table.txt:md5,78c727fb418e039c8cba0d51d307f3ee",
-                "multiqc_trim_galore.txt:md5,fb26eafffc7d62cd116b28fb0c3576fb",
+                "multiqc_trim_galore.txt:md5,376755d24b6d5e8a7522d7dfca2fe82c",
                 "multiqc_umicollapse.txt:md5,02859951011d3387427c78a768096dc8",
                 "multiqc_umitools_extract.txt:md5,f725988a4067b50d0f7dc3661a356ccf",
                 "rseqc_infer_experiment_plot.txt:md5,8e71c47cf89a0283de00ba1e4325a25f",
@@ -3619,7 +3619,7 @@
                     "star": "2.7.11b"
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.3.0"
+                    "trimgalore": "2.7.0"
                 },
                 "UMITOOLS_EXTRACT": {
                     "umitools": "1.1.6"

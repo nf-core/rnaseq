@@ -39,7 +39,7 @@
                     "star": "2.7.11b"
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.3.0"
+                    "trimgalore": "2.7.0"
                 },
                 "UNTAR_SALMON_INDEX": {
                     "untar": "1.34"
@@ -238,7 +238,7 @@
                     "subread": "2.1.1"
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.3.0"
+                    "trimgalore": "2.7.0"
                 },
                 "TXIMETA_TXIMPORT": {
                     "bioconductor-tximeta": "1.20.1"
@@ -1436,7 +1436,7 @@
                 "fastqc_raw_sequence_counts_plot.txt:md5,cbae4979d5db66d3b894abcf8d1c453c",
                 "fastqc_raw_sequence_duplication_levels_plot.txt:md5,8812cee16f6ca65e2c33635754de1772",
                 "fastqc_trimmed-status-check-heatmap.txt:md5,22a03548736b88b23be6bc0c9ef1b4a6",
-                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,c755e9d044ea1a82b2c8edde867b4878",
+                "fastqc_trimmed_overrepresented_sequences_plot.txt:md5,5ef5f7f1ca0417dbc64e338e57942657",
                 "fastqc_trimmed_per_base_n_content_plot.txt:md5,418610c1ce119cb786ad434db75d366e",
                 "fastqc_trimmed_per_base_sequence_quality_plot.txt:md5,bd22e06e41c096ad4f745d40fe96a1e5",
                 "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt:md5,004c60768ceb6197765154e3eaa37b7a",
@@ -1446,13 +1446,13 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,0758257b497283b1ef28171e694db6db",
                 "multiqc_citations.txt:md5,09f105a4b56129efcbb34d15cd70a92b",
                 "multiqc_fastqc_fastqc_raw.txt:md5,46e017b5949b50883831bc40f06a1a1d",
-                "multiqc_fastqc_fastqc_trimmed.txt:md5,54743154d0e8858980acffeb5b6f6a97",
+                "multiqc_fastqc_fastqc_trimmed.txt:md5,8dd64e709b753ed613bfdc77d43aae20",
                 "multiqc_featurecounts_biotype_plot.txt:md5,fb9db2fca737fbdcd1a921e683805d77",
                 "multiqc_samtools_idxstats.txt:md5,8b8f6cb092004918c18319a8cd64eb4c",
                 "multiqc_strand_check_composition_bargraph.txt:md5,e7f4dbd6ed7669f31cec492f713e1cd5",
                 "multiqc_strand_check_composition_bargraph_1.txt:md5,689a17a1bdb9dca64764221d5d88908e",
                 "multiqc_strand_check_summary_table.txt:md5,5dcd8d576020d75486ebe9828ef2c27f",
-                "multiqc_trim_galore.txt:md5,de28bf4448757bdee82d588554428987",
+                "multiqc_trim_galore.txt:md5,2f0fa023d6fa8eeab67f39dbf02be118",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_QualityScoreDistribution_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",

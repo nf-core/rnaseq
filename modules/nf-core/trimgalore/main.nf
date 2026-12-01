@@ -6,9 +6,9 @@ process TRIMGALORE {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e0/e00369598bd6b7b34a7c83d5496c381104bf8b885c31a4b65b92e6ea2059fbb3/data' :
-        'community.wave.seqera.io/library/trim-galore:2.3.0--6a38a479b4972363'}"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e6/e69913e47c9c4eee5dd394c216ea309bec06689ff21a0f5696858f88d547a47d/data'
+        : 'community.wave.seqera.io/library/trim-galore:2.7.0--3b59d2a395e6fd97'}"
 
     input:
     tuple val(meta), path(reads)

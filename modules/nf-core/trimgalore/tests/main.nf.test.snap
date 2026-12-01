@@ -42,12 +42,12 @@
                     [
                         "TRIMGALORE",
                         "trimgalore",
-                        "2.3.0"
+                        "2.7.0"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-09-17T09:09:42.436672743",
+        "timestamp": "2026-11-17T16:11:49.053079",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -86,24 +86,24 @@
                         "single_end": false
                     },
                     [
-                        "test_1.fastq.gz_trimming_report.json:md5,e56a90a3f918093c290e8528f54d9545",
-                        "test_2.fastq.gz_trimming_report.json:md5,2d9b889361b44d65db06b57d1a61941d"
+                        "test_1.fastq.gz_trimming_report.json:md5,07cbc419ae2f94c6091b11216a90414c",
+                        "test_2.fastq.gz_trimming_report.json:md5,a087d0f76918379d846a052bfbcd0044"
                     ]
                 ]
             ],
             "4cbef464fbc09252a1282078ec23942e",
-            "ee1b8a371f1490e5faf5e346523b8886",
+            "a7515de3a7395069199539f541d29f8c",
             {
                 "versions_trimgalore": [
                     [
                         "TRIMGALORE",
                         "trimgalore",
-                        "2.3.0"
+                        "2.7.0"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-09-17T09:09:23.195586045",
+        "timestamp": "2026-11-17T16:11:39.77459",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -143,12 +143,12 @@
                     [
                         "TRIMGALORE",
                         "trimgalore",
-                        "2.3.0"
+                        "2.7.0"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-09-17T09:09:34.458690041",
+        "timestamp": "2026-11-17T16:11:44.396412",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -175,24 +175,24 @@
                         "single_end": false
                     },
                     [
-                        "test_1.fastq.gz_trimming_report.json:md5,b4f613f091f57e344d5733a7f418a5e2",
-                        "test_2.fastq.gz_trimming_report.json:md5,2bbb6273c9c108bb4ce2c9100721b9f9"
+                        "test_1.fastq.gz_trimming_report.json:md5,3e95e09de09f495a8c931c8a13d415d0",
+                        "test_2.fastq.gz_trimming_report.json:md5,c5e24a67268cebecb09fd0ee309483c4"
                     ]
                 ]
             ],
             "4da0165f1c5a0d3f1d5eea9ad17fb1fb",
-            "808929d2f70ffea0ddd7750bbb400b02",
+            "7253bbba3170fd4e71477823e0a8f5ca",
             {
                 "versions_trimgalore": [
                     [
                         "TRIMGALORE",
                         "trimgalore",
-                        "2.3.0"
+                        "2.7.0"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-09-17T09:09:07.668091695",
+        "timestamp": "2026-11-17T16:11:34.951361",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -215,7 +215,7 @@
                         "id": "test",
                         "single_end": true
                     },
-                    "test.fastq.gz_trimming_report.json:md5,562642b8f131154fdd5df5d83c92a6d7"
+                    "test.fastq.gz_trimming_report.json:md5,2de50e7ca74cff639cac9ebcb17e3935"
                 ]
             ],
             "76dd6b9d009e332d2aa6443de525c182",
@@ -224,12 +224,12 @@
                     [
                         "TRIMGALORE",
                         "trimgalore",
-                        "2.3.0"
+                        "2.7.0"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-09-17T09:08:52.528744832",
+        "timestamp": "2026-11-17T16:11:29.805973",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

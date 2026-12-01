@@ -102,8 +102,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.zip":
           type: file
-          description: FastQC report output zip after trimming when the --fastqc flag
-            is used
+          description: FastQC report output zip after trimming when the --fastqc flag is used
           pattern: "*_fastqc.zip"
           ontologies:
             - edam: http://edamontology.org/format_3987 # ZIP format
@@ -139,3 +138,27 @@ maintainers:
   - "@ewels"
   - "@FelixKrueger"
   - "@vagkaratzas"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/trim-galore:2.7.0--3b59d2a395e6fd97
+      build_id: bd-3b59d2a395e6fd97_1
+      scan_id: sc-043f9fa3cdfae5c8_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/trim-galore:2.7.0--914938a4dd6c5fdc
+      build_id: bd-914938a4dd6c5fdc_1
+      scan_id: sc-e07f40fc71638dc4_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/trim-galore:2.7.0--f514795578fc749f
+      build_id: bd-f514795578fc749f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e6/e69913e47c9c4eee5dd394c216ea309bec06689ff21a0f5696858f88d547a47d/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/trim-galore:2.7.0--9d5aa79474dc5771
+      build_id: bd-9d5aa79474dc5771_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bb/bb5482e8f2c85e971b8779f77a95416e92fb49808ec23a770f010dc5f12eec70/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/trimgalore/.conda-lock/linux_amd64-bd-3b59d2a395e6fd97_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/trimgalore/.conda-lock/linux_arm64-bd-914938a4dd6c5fdc_1.txt

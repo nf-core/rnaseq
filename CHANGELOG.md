@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [PR #2002](https://github.com/nf-core/rnaseq/pull/2002) - Use per-sample temporary folders for RSEM and dupRadar in the AWS full test, so concurrent tasks on one instance no longer share `/tmp` and delete each other's RSEM temp files
 - [PR #2003](https://github.com/nf-core/rnaseq/pull/2003) - Bump version to 3.29.0dev after release 3.28.0; flip the MultiQC report links and RO-Crate URL/version back to dev, and correct the 3.28.0 release date
+- [PR #NNNN](https://github.com/nf-core/rnaseq/pull/NNNN) - Update `trimgalore` module to 2.7.0 ([nf-core/modules#13942](https://github.com/nf-core/modules/pull/13942))
+
+### Software dependencies
+
+| Dependency    | Old version | New version |
+| ------------- | ----------- | ----------- |
+| `trim-galore` | 2.3.0       | 2.7.0       |
 
 ## [[3.28.0](https://github.com/nf-core/rnaseq/releases/tag/3.28.0)] - 2026-11-12
 

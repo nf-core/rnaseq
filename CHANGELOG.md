@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PR #2003](https://github.com/nf-core/rnaseq/pull/2003) - Bump version to 3.29.0dev after release 3.28.0; flip the MultiQC report links and RO-Crate URL/version back to dev, and correct the 3.28.0 release date
 - [PR #2008](https://github.com/nf-core/rnaseq/pull/2008) - Update `trimgalore` module to 2.7.0 ([nf-core/modules#13942](https://github.com/nf-core/modules/pull/13942))
 - [PR #2009](https://github.com/nf-core/rnaseq/pull/2009) - Let Trim Galore write the raw FastQC reports itself on 12 cpus, keeping the separate FastQC process for `--skip_trimming` and UMI extraction
+- [PR #2012](https://github.com/nf-core/rnaseq/pull/2012) - Switch to larger GPU runners for CI to avoid OOM errors
 
 ### Software dependencies
 

@@ -4,6 +4,122 @@
 
 > _Documentation of pipeline parameters is generated automatically from the pipeline schema and can no longer be found in markdown files._
 
+## Running the pipeline
+
+The typical command for running the pipeline is as follows:
+
+```bash
+nextflow run \
+    nf-core/rnaseq \
+    --input <SAMPLESHEET> \
+    --outdir <OUTDIR> \
+    --gtf <GTF> \
+    --fasta <GENOME FASTA> \
+    -profile docker
+```
+
+You can also run without a genomic FASTA file, provided you skip the alignment step and provide a transcriptome FASTA directly:
+
+```bash
+nextflow run \
+    nf-core/rnaseq \
+    --input <SAMPLESHEET> \
+    --outdir <OUTDIR> \
+    --gtf <GTF> \
+    --transcript_fasta <TRANSCRIPTOME FASTA> \
+    --skip_alignment \
+    -profile docker
+```
+
+This is not usually recommended with Salmon unless you also supply a previously generated decoy-aware Salmon transcriptome index.
+
+:::note
+The pipeline auto-loads the iGenomes catalogue config by default for consistency with other nf-core workflows. If you are not using iGenomes (e.g., supplying `--fasta`/`--gtf` directly or selecting a custom catalogue entry via `--genome`), set `--igenomes_ignore` to skip loading the bundled iGenomes map.
+:::
+
+This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
+
+Note that the pipeline will create the following files in your working directory:
+
+```bash
+work                # Directory containing the nextflow working files
+<OUTDIR>            # Finished results in specified location (defined with --outdir)
+.nextflow_log       # Log file from Nextflow
+# Other nextflow hidden files, eg. history of pipeline runs and old logs.
+```
+
+If you wish to repeatedly use the same parameters for multiple runs, rather than specifying each flag in the command, you can specify these in a params file.
+
+Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <file>`.
+
+> [!WARNING]
+> Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/running/run-pipelines#configuring-pipelines), other infrastructural tweaks (such as output directories), or module arguments (args).
+
+The above pipeline run specified with a params file in yaml format:
+
+```bash
+nextflow run nf-core/rnaseq -profile docker -params-file params.yaml
+```
+
+with:
+
+```yaml
+input: <SAMPLESHEET>
+outdir: <OUTDIR>
+genome: 'GRCh37'
+<...>
+```
+
+You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-co.re/launch).
+
+### Running on Linux ARM architectures
+
+:::warning
+Please note that the ARM profile is experimental. However, because testing is presently conducted manually, we cannot guarantee its reliability.
+:::
+
+The pipeline can be executed in an ARM compatible mode by specifying the ARM profile, for example:
+
+```bash
+nextflow run \
+    nf-core/rnaseq \
+    --input <SAMPLESHEET> \
+    --outdir <OUTDIR> \
+    --gtf <GTF> \
+    --fasta <GENOME FASTA> \
+    -profile docker,arm64
+```
+
+This will use ARM-compatible containers, and apply a small number of overrides to Conda definitions to support ARM operations.
+
+### Updating the pipeline
+
+When you run the above command, Nextflow automatically pulls the pipeline code from GitHub and stores it as a cached version. When running the pipeline after this, it will always use the cached version if available - even if the pipeline has been updated since. To make sure that you're running the latest version of the pipeline, make sure that you regularly update the cached version of the pipeline:
+
+```bash
+nextflow pull nf-core/rnaseq
+```
+
+### Reproducibility
+
+It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
+
+First, go to the [nf-core/rnaseq releases page](https://github.com/nf-core/rnaseq/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
+
+This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
+
+To further assist in reproducibility, you can use share and reuse [parameter files](#running-the-pipeline) to repeat pipeline runs with the same settings without having to write out a command with every single parameter.
+
+> [!TIP]
+> If you wish to share such profile (such as upload as supplementary material for academic publications), make sure to NOT include cluster specific paths to files, nor institutional specific profiles.
+
+## Configure common use cases
+
+- Preparing RNA-seq inputs? Start with the [samplesheet examples](#samplesheet-input) or use [BAM input](#bam-input-for-reprocessing-workflow) to reprocess a previous run.
+- Working with bacterial or archaeal data? See [prokaryotic genome annotations](#prokaryotic-genome-annotations).
+- Counting UMIs? See [Unique Molecular Identifiers](#unique-molecular-identifiers-umi).
+- Running on a GPU? See [Parabricks for STAR](#parabricks-gpu-acceleration-for-star) or [GPU acceleration for rRNA removal](#gpu-acceleration-for-ribodetector).
+
 ## Pipeline parameters
 
 Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration except for parameters; see [docs](https://nf-co.re/usage/configuration#custom-configuration-files).
@@ -26,6 +142,69 @@ CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz,a
 CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,AEG588A1_S1_L003_R2_001.fastq.gz,auto,ILLUMINA
 CONTROL_REP1,AEG588A1_S1_L004_R1_001.fastq.gz,AEG588A1_S1_L004_R2_001.fastq.gz,auto,ILLUMINA
 ```
+
+### BAM input for reprocessing workflow
+
+The pipeline supports a **two-step workflow** for efficient reprocessing without expensive alignment steps. This feature is designed specifically for re-running with BAM files generated by previous runs of this same pipeline.
+
+#### Step 1: Initial run with BAM generation
+
+Run the pipeline normally, adding `--save_align_intermeds` to publish BAM files and generate a reusable samplesheet:
+
+```bash
+nextflow run nf-core/rnaseq \
+  --input samplesheet.csv \
+  --save_align_intermeds \
+  --outdir results_initial \
+  -profile docker
+```
+
+This creates `samplesheets/samplesheet_with_bams.csv` containing paths to the generated BAM files.
+
+#### Step 2: Reprocessing run with BAM input
+
+Use the auto-generated samplesheet to reprocess data, skipping alignment:
+
+```bash
+nextflow run nf-core/rnaseq \
+  --input samplesheets/samplesheet_with_bams.csv \
+  --skip_alignment \
+  --outdir results_reprocessed \
+  -profile docker
+```
+
+The `--skip_alignment` flag tells the pipeline to skip alignment, and in this situation it will use any provided BAM files instead of performing alignment, putting them through post-processing and quantification only.
+
+#### Example of generated samplesheet
+
+The `samplesheet_with_bams.csv` will look like:
+
+```csv
+sample,fastq_1,fastq_2,strandedness,seq_platform,seq_center,genome_bam,percent_mapped,transcriptome_bam
+SAMPLE1,/path/sample1_R1.fastq.gz,/path/sample1_R2.fastq.gz,forward,ILLUMINA,,results/star_salmon/SAMPLE1.markdup.sorted.bam,85.2,results/star_salmon/SAMPLE1.Aligned.toTranscriptome.out.bam
+SAMPLE2,/path/sample2_R1.fastq.gz,,reverse,ILLUMINA,,results/star_salmon/SAMPLE2.sorted.bam,92.1,results/star_salmon/SAMPLE2.Aligned.toTranscriptome.out.bam
+```
+
+#### Important limitations
+
+:::warning
+This feature is designed specifically for BAM files generated by this pipeline. Using arbitrary BAM files from other sources is **not officially supported** and will likely only work via the two-step workflow described above. Users attempting to use other BAMs do so at their own risk.
+:::
+
+:::warning
+You cannot mix quantifier types between BAM generation and reprocessing runs. BAM files generated with `--aligner star_salmon` must be reprocessed with `--aligner star_salmon`. Similarly, BAM files from `--aligner star_rsem` must be reprocessed with `--aligner star_rsem`. Mixing quantifier types will likely produce incorrect results due to incompatible alignment parameters.
+:::
+
+**Key technical details:**
+
+- BAM files are only used when `--skip_alignment` is specified
+- The pipeline automatically indexes provided BAM files
+- You can provide just `genome_bam`, just `transcriptome_bam`, or both
+- Mixed samplesheets are supported, but samples with BAM files require `--skip_alignment`
+- Without `--skip_alignment`, the pipeline will perform alignment even if BAM files are provided
+- For BAM file locations from pipeline outputs, see the [output documentation](https://nf-co.re/rnaseq/output)
+
+This workflow is ideal for tweaking downstream processing steps (quantification methods, QC parameters, differential expression analysis) without repeating time-consuming alignment.
 
 ### Linting
 
@@ -128,69 +307,6 @@ An [example samplesheet](../assets/samplesheet.csv) has been provided with the p
 :::note
 The `group` and `replicate` columns were replaced with a single `sample` column as of v3.1 of the pipeline. The `sample` column is essentially a concatenation of the `group` and `replicate` columns, however it now also offers more flexibility in instances where replicate information is not required e.g. when sequencing clinical samples. If all values of `sample` have the same number of underscores, fields defined by these underscore-separated names may be used in the PCA plots produced by the pipeline, to regain the ability to represent different groupings.
 :::
-
-### BAM input for reprocessing workflow
-
-The pipeline supports a **two-step workflow** for efficient reprocessing without expensive alignment steps. This feature is designed specifically for re-running with BAM files generated by previous runs of this same pipeline.
-
-#### Step 1: Initial run with BAM generation
-
-Run the pipeline normally, adding `--save_align_intermeds` to publish BAM files and generate a reusable samplesheet:
-
-```bash
-nextflow run nf-core/rnaseq \
-  --input samplesheet.csv \
-  --save_align_intermeds \
-  --outdir results_initial \
-  -profile docker
-```
-
-This creates `samplesheets/samplesheet_with_bams.csv` containing paths to the generated BAM files.
-
-#### Step 2: Reprocessing run with BAM input
-
-Use the auto-generated samplesheet to reprocess data, skipping alignment:
-
-```bash
-nextflow run nf-core/rnaseq \
-  --input samplesheets/samplesheet_with_bams.csv \
-  --skip_alignment \
-  --outdir results_reprocessed \
-  -profile docker
-```
-
-The `--skip_alignment` flag tells the pipeline to skip alignment, and in this situation it will use any provided BAM files instead of performing alignment, putting them through post-processing and quantification only.
-
-#### Example of generated samplesheet
-
-The `samplesheet_with_bams.csv` will look like:
-
-```csv
-sample,fastq_1,fastq_2,strandedness,seq_platform,seq_center,genome_bam,percent_mapped,transcriptome_bam
-SAMPLE1,/path/sample1_R1.fastq.gz,/path/sample1_R2.fastq.gz,forward,ILLUMINA,,results/star_salmon/SAMPLE1.markdup.sorted.bam,85.2,results/star_salmon/SAMPLE1.Aligned.toTranscriptome.out.bam
-SAMPLE2,/path/sample2_R1.fastq.gz,,reverse,ILLUMINA,,results/star_salmon/SAMPLE2.sorted.bam,92.1,results/star_salmon/SAMPLE2.Aligned.toTranscriptome.out.bam
-```
-
-#### Important limitations
-
-:::warning
-This feature is designed specifically for BAM files generated by this pipeline. Using arbitrary BAM files from other sources is **not officially supported** and will likely only work via the two-step workflow described above. Users attempting to use other BAMs do so at their own risk.
-:::
-
-:::warning
-You cannot mix quantifier types between BAM generation and reprocessing runs. BAM files generated with `--aligner star_salmon` must be reprocessed with `--aligner star_salmon`. Similarly, BAM files from `--aligner star_rsem` must be reprocessed with `--aligner star_rsem`. Mixing quantifier types will likely produce incorrect results due to incompatible alignment parameters.
-:::
-
-**Key technical details:**
-
-- BAM files are only used when `--skip_alignment` is specified
-- The pipeline automatically indexes provided BAM files
-- You can provide just `genome_bam`, just `transcriptome_bam`, or both
-- Mixed samplesheets are supported, but samples with BAM files require `--skip_alignment`
-- Without `--skip_alignment`, the pipeline will perform alignment even if BAM files are provided
-- For BAM file locations from pipeline outputs, see the [output documentation](https://nf-co.re/rnaseq/output)
-
-This workflow is ideal for tweaking downstream processing steps (quantification methods, QC parameters, differential expression analysis) without repeating time-consuming alignment.
 
 ## FASTQ sampling
 
@@ -846,115 +962,6 @@ Pre-constructed sylph databases can be found [here](https://sylph-docs.github.io
 The accuracy of Kraken2 is [highly dependent on the database](https://doi.org/10.1099/mgen.0.000949) used. Specifically, it is [crucial](https://doi.org/10.1128/mbio.01607-23) to ensure that the host genome/transcriptome is included in the database. (Note that the pre-built sylph databases do _not_ appear to contain the human genome/transcriptome). If you are particularly concerned about certain contaminants, it may be beneficial to use a smaller, more focused database containing primarily those contaminants instead of the full standard database. Various pre-built databases [are available for download](https://benlangmead.github.io/aws-indexes/k2), and instructions for building a custom database can be found in the [Kraken2 documentation](https://github.com/DerrickWood/kraken2/blob/master/docs/MANUAL.markdown). Additionally, genomes of contaminants detected in previous sequencing experiments are available on the [OpenContami website](https://openlooper.hgc.jp/opencontami/help/help_oct.php).
 
 While Kraken2 is capable of detecting low-abundance contaminants in a sample, false positives can occur. Therefore, if only a very small number of reads from a contaminating species are detected, these results should be interpreted with caution. Lastly, while Kraken2 can be used without Bracken, since running Bracken is not computationally expensive, we recommend always using it to refine the abundance estimates generated by Kraken2.
-
-## Running the pipeline
-
-The typical command for running the pipeline is as follows:
-
-```bash
-nextflow run \
-    nf-core/rnaseq \
-    --input <SAMPLESHEET> \
-    --outdir <OUTDIR> \
-    --gtf <GTF> \
-    --fasta <GENOME FASTA> \
-    -profile docker
-```
-
-You can also run without a genomic FASTA file, provided you skip the alignment step and provide a transcriptome FASTA directly:
-
-```bash
-nextflow run \
-    nf-core/rnaseq \
-    --input <SAMPLESHEET> \
-    --outdir <OUTDIR> \
-    --gtf <GTF> \
-    --transcript_fasta <TRANSCRIPTOME FASTA> \
-    --skip_alignment \
-    -profile docker
-```
-
-This is not usually recommended with Salmon unless you also supply a previously generated decoy-aware Salmon transcriptome index.
-
-:::note
-The pipeline auto-loads the iGenomes catalogue config by default for consistency with other nf-core workflows. If you are not using iGenomes (e.g., supplying `--fasta`/`--gtf` directly or selecting a custom catalogue entry via `--genome`), set `--igenomes_ignore` to skip loading the bundled iGenomes map.
-:::
-
-This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
-
-Note that the pipeline will create the following files in your working directory:
-
-```bash
-work                # Directory containing the nextflow working files
-<OUTDIR>            # Finished results in specified location (defined with --outdir)
-.nextflow_log       # Log file from Nextflow
-# Other nextflow hidden files, eg. history of pipeline runs and old logs.
-```
-
-If you wish to repeatedly use the same parameters for multiple runs, rather than specifying each flag in the command, you can specify these in a params file.
-
-Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <file>`.
-
-> [!WARNING]
-> Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/running/run-pipelines#configuring-pipelines), other infrastructural tweaks (such as output directories), or module arguments (args).
-
-The above pipeline run specified with a params file in yaml format:
-
-```bash
-nextflow run nf-core/rnaseq -profile docker -params-file params.yaml
-```
-
-with:
-
-```yaml
-input: <SAMPLESHEET>
-outdir: <OUTDIR>
-genome: 'GRCh37'
-<...>
-```
-
-You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-co.re/launch).
-
-### Running on Linux ARM architectures
-
-:::warning
-Please note that the ARM profile is experimental. However, because testing is presently conducted manually, we cannot guarantee its reliability.
-:::
-
-The pipeline can be executed in an ARM compatible mode by specifying the ARM profile, for example:
-
-```bash
-nextflow run \
-    nf-core/rnaseq \
-    --input <SAMPLESHEET> \
-    --outdir <OUTDIR> \
-    --gtf <GTF> \
-    --fasta <GENOME FASTA> \
-    -profile docker,arm64
-```
-
-This will use ARM-compatible containers, and apply a small number of overrides to Conda definitions to support ARM operations.
-
-### Updating the pipeline
-
-When you run the above command, Nextflow automatically pulls the pipeline code from GitHub and stores it as a cached version. When running the pipeline after this, it will always use the cached version if available - even if the pipeline has been updated since. To make sure that you're running the latest version of the pipeline, make sure that you regularly update the cached version of the pipeline:
-
-```bash
-nextflow pull nf-core/rnaseq
-```
-
-### Reproducibility
-
-It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
-
-First, go to the [nf-core/rnaseq releases page](https://github.com/nf-core/rnaseq/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
-
-This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
-
-To further assist in reproducibility, you can use share and reuse [parameter files](#running-the-pipeline) to repeat pipeline runs with the same settings without having to write out a command with every single parameter.
-
-> [!TIP]
-> If you wish to share such profile (such as upload as supplementary material for academic publications), make sure to NOT include cluster specific paths to files, nor institutional specific profiles.
 
 ## Core Nextflow arguments
 

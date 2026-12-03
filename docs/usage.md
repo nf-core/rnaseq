@@ -37,7 +37,7 @@ This is not usually recommended with Salmon unless you also supply a previously 
 The pipeline auto-loads the iGenomes catalogue config by default for consistency with other nf-core workflows. If you are not using iGenomes (e.g., supplying `--fasta`/`--gtf` directly or selecting a custom catalogue entry via `--genome`), set `--igenomes_ignore` to skip loading the bundled iGenomes map.
 :::
 
-This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
+This will launch the pipeline with the `docker` configuration profile. See [configuration profiles](#-profile) for other execution environments.
 
 Note that the pipeline will create the following files in your working directory:
 
@@ -72,55 +72,7 @@ genome: 'GRCh37'
 
 You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-co.re/launch).
 
-### Running on Linux ARM architectures
-
-:::warning
-Please note that the ARM profile is experimental. However, because testing is presently conducted manually, we cannot guarantee its reliability.
-:::
-
-The pipeline can be executed in an ARM compatible mode by specifying the ARM profile, for example:
-
-```bash
-nextflow run \
-    nf-core/rnaseq \
-    --input <SAMPLESHEET> \
-    --outdir <OUTDIR> \
-    --gtf <GTF> \
-    --fasta <GENOME FASTA> \
-    -profile docker,arm64
-```
-
-This will use ARM-compatible containers, and apply a small number of overrides to Conda definitions to support ARM operations.
-
-### Updating the pipeline
-
-When you run the above command, Nextflow automatically pulls the pipeline code from GitHub and stores it as a cached version. When running the pipeline after this, it will always use the cached version if available - even if the pipeline has been updated since. To make sure that you're running the latest version of the pipeline, make sure that you regularly update the cached version of the pipeline:
-
-```bash
-nextflow pull nf-core/rnaseq
-```
-
-### Reproducibility
-
-It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
-
-First, go to the [nf-core/rnaseq releases page](https://github.com/nf-core/rnaseq/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
-
-This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
-
-To further assist in reproducibility, you can use share and reuse [parameter files](#running-the-pipeline) to repeat pipeline runs with the same settings without having to write out a command with every single parameter.
-
-> [!TIP]
-> If you wish to share such profile (such as upload as supplementary material for academic publications), make sure to NOT include cluster specific paths to files, nor institutional specific profiles.
-
-## Configure common use cases
-
-- Preparing RNA-seq inputs? Start with the [samplesheet examples](#samplesheet-input) or use [BAM input](#bam-input-for-reprocessing-workflow) to reprocess a previous run.
-- Working with bacterial or archaeal data? See [prokaryotic genome annotations](#prokaryotic-genome-annotations).
-- Counting UMIs? See [Unique Molecular Identifiers](#unique-molecular-identifiers-umi).
-- Running on a GPU? See [Parabricks for STAR](#parabricks-gpu-acceleration-for-star) or [GPU acceleration for rRNA removal](#gpu-acceleration-for-ribodetector).
-
-## Pipeline parameters
+### Pipeline parameters
 
 Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration except for parameters; see [docs](https://nf-co.re/usage/configuration#custom-configuration-files).
 
@@ -130,6 +82,16 @@ You will need to create a samplesheet with information about the samples you wou
 
 ```bash
 --input '[path to samplesheet file]'
+```
+
+### Minimal FASTQ samplesheet
+
+Use one row per sample or sequencing run. Leave `fastq_2` empty for single-end reads.
+
+```csv title="samplesheet.csv"
+sample,fastq_1,fastq_2,strandedness
+SINGLE,single_R1.fastq.gz,,auto
+PAIRED,paired_R1.fastq.gz,paired_R2.fastq.gz,auto
 ```
 
 ### Multiple runs of the same sample
@@ -206,73 +168,6 @@ You cannot mix quantifier types between BAM generation and reprocessing runs. BA
 
 This workflow is ideal for tweaking downstream processing steps (quantification methods, QC parameters, differential expression analysis) without repeating time-consuming alignment.
 
-### Linting
-
-By default, the pipeline will run [fq lint](https://github.com/stjude-rust-labs/fq) on all input FASTQ files, both at the start of preprocessing and after each preprocessing step that manipulates FASTQ files. If errors are found, and error will be reported and the workflow will stop.
-
-The `extra_fqlint_args` parameter can be manipulated to disable [any validator](https://github.com/stjude-rust-labs/fq?tab=readme-ov-file#validators) from `fq` you wish. For example, we have found that checks on the names of paired reads are prone to failure, so that check is disabled by default (setting `extra_fqlint_args` to `--disable-validator P001`).
-
-### Strandedness Prediction
-
-If you set the strandedness value to `auto`, the pipeline will sub-sample the input FastQ files to 1 million reads, use Salmon Quant to automatically infer the strandedness, and then propagate this information through the rest of the pipeline. This behavior is controlled by the `--stranded_threshold` and `--unstranded_threshold` parameters, which are set to 0.8 and 0.1 by default, respectively. This means:
-
-- **Forward stranded:** At least 80% of the fragments are in the 'forward' orientation.
-- **Unstranded:** The forward and reverse fractions differ by less than 10%.
-- **Undetermined:** Samples that do not meet either criterion, possibly indicating issues such as genomic DNA contamination.
-
-**Note:** These thresholds apply to both the strandedness inferred from Salmon outputs for input to the pipeline and how strandedness is inferred from RSeQC results using pipeline outputs.
-
-#### Usage Examples
-
-1. **Forward Stranded Sample:**
-   - Forward fraction: 0.85
-   - Reverse fraction: 0.15
-   - **Classification:** Forward stranded
-
-2. **Reverse Stranded Sample:**
-   - Forward fraction: 0.1
-   - Reverse fraction: 0.9
-   - **Classification:** Reverse stranded
-
-3. **Unstranded Sample:**
-   - Forward fraction: 0.45
-   - Reverse fraction: 0.55
-   - **Classification:** Unstranded
-
-4. **Undetermined Sample:**
-   - Forward fraction: 0.6
-   - Reverse fraction: 0.4
-   - **Classification:** Undetermined
-
-You can control the stringency of this behavior with `--stranded_threshold` and `--unstranded_threshold`.
-
-#### Errors and Reporting
-
-The results of strandedness inference are displayed in the MultiQC report under the top-level 'Strandedness checks' section, which contains two sub-reports:
-
-- **Strandedness: inference summary** - one row per sample with the strandedness declared in the samplesheet, the values inferred by Salmon and RSeQC (where active), and a per-method certainty percentage (the fragment proportion attributable to the inferred strand). A pass/fail status is shown whenever RSeQC `infer_experiment` runs: RSeQC's call is compared against Salmon's auto-inference for `auto` samples and against the samplesheet value otherwise. The status column shows '-' when RSeQC didn't run and only the Salmon call is available. Per-component sense / antisense / unstranded percentages for each method are available as additional columns hidden by default - enable them via the **Configure columns** button above the table if you want to see the underlying composition.
-- **Strandedness: read composition** - stacked percentage bars of sense / antisense / unstranded fragments per sample. When both Salmon and RSeQC produced an inference, a dataset switcher above the plot lets you flip between the two methods' views.
-
-If RSeQC disagrees with the expected strandedness, or returns 'undetermined' (which can indicate gDNA contamination), the summary row is marked as a fail. When RSeQC isn't active (e.g. `--skip_rseqc`, `--skip_qc`), Salmon's auto-inference is still surfaced so the user always sees what the pipeline determined - just without a cross-check status.
-
-![MultiQC - Strand check table](images/mqc_strand_check.png)
-
-#### Failing the run on per-sample check failures
-
-By default, a sample with too few trimmed reads (`--min_trimmed_reads`) or a low mapping rate (`--min_mapped_reads`) is skipped downstream and reported in MultiQC, and a sample set to `auto` whose strandedness Salmon cannot determine is processed as `unstranded`. A sample skipped for `--min_trimmed_reads` is left out of all later steps. A sample skipped for `--min_mapped_reads` is left out of quantification (the aligner's merged count tables), duplicate marking, StringTie, featureCounts, bigWig and post-alignment QC, but is still quantified by `--pseudo_aligner` if one is set. In all cases the run still completes successfully. To fail the run instead, enable the matching option:
-
-- `--fail_on_low_trimmed_reads`: fewer reads than `--min_trimmed_reads` remain after trimming.
-- `--fail_on_low_mapped_reads`: the mapping rate is below `--min_mapped_reads`.
-- `--fail_on_undetermined_strandedness`: strandedness is `auto` but could not be determined.
-
-Samples that fail an enabled check are excluded from downstream steps and reported as a failed `SAMPLE_CHECK_FAILED` task whose error explains why, so the failure follows your `errorStrategy`. With the default `finish` strategy the run stops once running tasks complete. To let all other samples finish and still exit with an error, add `process.errorStrategy = 'ignore'` and `workflow.failOnIgnore = true` to a custom config. For an undetermined strandedness, set `strandedness` explicitly for that sample in the samplesheet and rerun with `-resume`.
-
-The **Configure columns** dialog above the summary table lets you toggle the hidden per-component percentages on:
-
-![MultiQC - Strandedness Configure columns modal](images/mqc_strand_check_columns.png)
-
-Be sure to check the strandedness section when reviewing the QC for your samples.
-
 ### Full samplesheet
 
 The pipeline will auto-detect whether a sample is single- or paired-end using the information provided in the samplesheet. The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 4 columns to match those defined in the table below.
@@ -308,164 +203,127 @@ An [example samplesheet](../assets/samplesheet.csv) has been provided with the p
 The `group` and `replicate` columns were replaced with a single `sample` column as of v3.1 of the pipeline. The `sample` column is essentially a concatenation of the `group` and `replicate` columns, however it now also offers more flexibility in instances where replicate information is not required e.g. when sequencing clinical samples. If all values of `sample` have the same number of underscores, fields defined by these underscore-separated names may be used in the PCA plots produced by the pipeline, to regain the ability to represent different groupings.
 :::
 
-## FASTQ sampling
+## Configure common use cases
 
-If you would like to reduce the number of reads used in the analysis, for example to test pipeline operation with limited resource usage, you can make use of the FASTP option for trimming (see below). FASTP has an option to take the first `n` reads of input FASTQ file(s), so this can be used to reduce the reads passed to subsequent steps. For example, to pass only the first 10,000 reads for trimming you would set input paramters like:
+### Prokaryotic genome annotations
 
-```bash
---trimmer fastp --extra_fastp_args '--reads_to_process 10000'
-```
+The pipeline includes a dedicated profile for analysing bacterial and archaeal RNA-seq data:
 
-## Adapter trimming options
-
-[Trim Galore!](https://github.com/FelixKrueger/TrimGalore) v2.0+ ([website](https://www.trimgalore.com)) is a faithful Rust rewrite of the original wrapper around Cutadapt and FastQC for quality and adapter trimming on FastQ files. Trim Galore! will automatically detect and trim the appropriate adapter sequence. It is the default trimming tool used by this pipeline, however you can use fastp instead by specifying the `--trimmer fastp` parameter. [fastp](https://github.com/OpenGene/fastp) is a tool designed to provide fast, all-in-one preprocessing for FastQ files. It has been developed in C++ with multithreading support to achieve higher performance. You can specify additional options for Trim Galore! and fastp via the `--extra_trimgalore_args` and `--extra_fastp_args` parameters, respectively. Prefer `--extra_trimgalore_args` to a custom `ext.args` for `TRIMGALORE`: when Trim Galore! trims, the pipeline skips the separate raw FastQC and relies on the `--fastqc_raw` flag it sets in `ext.args`.
-
-:::note
-The pipeline sets Trim Galore’s `--cores` argument to the allocated CPUs minus 3 for single-end reads or minus 4 for paired-end reads, leaving CPUs available for I/O threads. The value passed to `--cores` is constrained to 1–8. With the default allocation of 12 CPUs, this gives `--cores 8` for both single-end and paired-end reads; a retry raises only the memory.
-:::
-
-## rRNA removal options
-
-Ribosomal RNA (rRNA) removal can be enabled with the `--remove_ribo_rna` parameter. The pipeline supports three different tools for rRNA removal, selectable via the `--ribo_removal_tool` parameter.
-
-> [!TIP]
-> For tools that use a reference database (SortMeRNA and Bowtie2), although rRNA is the primary target, the reference database can include additional abundant contaminant sequences you wish to remove, such as tRNAs or other non-coding RNAs. Simply add the paths to your custom FASTA files in the manifest file.
-
-### SortMeRNA (default)
-
-[SortMeRNA](https://github.com/biocore/sortmerna) uses k-mer matching against rRNA databases to identify and filter rRNA reads. This is the default option and requires an rRNA database manifest file.
+> [!NOTE]
+> This pipeline is primarily designed for eukaryotic RNA-seq. The prokaryotic profile provides basic support but does not include specialist features like operon detection or TSS mapping.
 
 ```bash
-nextflow run nf-core/rnaseq --remove_ribo_rna --ribo_removal_tool sortmerna ...
+nextflow run nf-core/rnaseq \
+    --input samplesheet.csv \
+    --fasta genome.fasta \
+    --gff annotation.gff3 \
+    --outdir results \
+    -profile prokaryotic,docker
 ```
 
-By default, the pipeline uses [`smr_v4.3_fast_db`](https://github.com/sortmerna/sortmerna/releases/tag/v4.3.7), a SILVA 138 and Rfam build clustered at 85/90 % (SILVA) and 90 % (Rfam). It covers archaeal, bacterial and eukaryotic 16S/18S/23S/28S rRNAs plus 5S/5.8S. The URL is listed in `assets/rrna-db-defaults.txt`, which is the default value of the `--ribo_database_manifest` parameter. SILVA 138+ is distributed under [CC-BY 4.0](https://www.arb-silva.de/silva-license-information), which permits commercial use with attribution.
+#### Input requirements
 
-SortMeRNA publishes four pre-built databases on its [v4.3.7 release](https://github.com/sortmerna/sortmerna/releases/tag/v4.3.7). They are the same underlying SILVA 138 + Rfam sequences progressively clustered: coarser clustering means a smaller reference, a smaller index and a faster run, at the cost of some sensitivity. The pipeline decompresses the gzipped FASTA before use.
+| Input        | Parameter          | Requirements                                                                                                                                        |
+| ------------ | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Samplesheet  | `--input`          | Standard CSV format (see [Samplesheet input](#samplesheet-input))                                                                                   |
+| Genome FASTA | `--fasta`          | Genomic sequence file (`.fasta`, `.fa`, `.fna`, optionally gzipped)                                                                                 |
+| Annotation   | `--gff` or `--gtf` | Transcript-like features (CDS, tRNA, rRNA, tmRNA, ncRNA, etc.) with `gene_id` attributes. GFF3 format (`.gff3`, `.gff`) is typical for prokaryotes. |
 
-| Variant                            | Clustering               | Asset (gz) | Use when                                                                          |
-| ---------------------------------- | ------------------------ | ---------- | --------------------------------------------------------------------------------- |
-| `smr_v4.3_fast_db`                 | SILVA 85/90 %, Rfam 90 % | ~17 MB     | Pipeline default. Routine bulk RNA-seq with good-quality input                    |
-| `smr_v4.3_default_db`              | SILVA 90/95 %, Rfam 95 % | ~36 MB     | SortMeRNA upstream's balanced recommendation; moderate extra index footprint      |
-| `smr_v4.3_sensitive_db`            | SILVA 97 %, Rfam 97 %    | ~93 MB     | High-rRNA samples (e.g. total RNA without rRNA depletion), rare-lineage organisms |
-| `smr_v4.3_sensitive_db_rfam_seeds` | SILVA 97 % + Rfam seeds  | ~90 MB     | Maximum sensitivity, including the full Rfam seed set for non-rRNA ncRNA families |
+**Key points:**
 
-Picking a variant: `fast` keeps the index footprint close to what earlier pipeline versions used (~1-2 GB); `sensitive` and `sensitive_rfam_seeds` roughly triple that. Index size is a one-off cost per work directory (results are cached), but per-sample SortMeRNA memory and runtime also scale with the reference.
+- **Use GFF3 format**: Prokaryotic annotations are typically distributed as GFF3 (not GTF). Provide GFF3 files via `--gff` and GTF files via `--gtf`.
+- **Transcripts are extracted from all transcript-like features**: GFFREAD will extract transcript sequences from CDS, tRNA, rRNA, tmRNA, ncRNA and other feature types present in the annotation, so non-coding RNAs are quantified alongside mRNAs.
+- **CDS used for featureCounts QC**: `featurecounts_feature_type` is set to `CDS`, so biotype/counting QC metrics are based on coding sequences. Your annotation should contain CDS features for these QC steps to be meaningful.
+- **Matching contig names**: Chromosome/contig names in your FASTA must exactly match those in your GFF/GTF (e.g., if your FASTA has `>NC_003197.2`, your GFF must use `NC_003197.2` in column 1).
+- **No transcript FASTA needed**: The pipeline generates the transcript FASTA automatically using GFFREAD.
 
-To switch variant or use your own references, write a manifest file listing one FASTA URL or local path per line and pass it via `--ribo_database_manifest my_manifest.txt`. For example, a one-line manifest selecting the `default` variant would contain `https://github.com/sortmerna/sortmerna/releases/download/v4.3.7/smr_v4.3_default_db.fasta.gz`.
+The `-profile prokaryotic` configures the pipeline with settings optimized for prokaryotic data:
 
-Both plain `.fasta` and `.fasta.gz` entries are accepted; gzipped files are decompressed automatically before being handed to SortMeRNA.
+- **Bowtie2 alignment**: Uses Bowtie2 instead of STAR as the default aligner. Prokaryotic genomes lack introns, so splice-aware aligners are unnecessary.
+- **GFFREAD transcript extraction**: Uses GFFREAD instead of RSEM to generate transcript sequences. Prokaryotic annotations typically use CDS features rather than exon features, and RSEM requires exon features.
+- **CDS-based counting**: Sets `featurecounts_feature_type` to `CDS` for QC metrics.
+- **Skips eukaryote-specific QC**: Disables RSeQC and dupRadar, which assume eukaryotic gene structures.
 
-### Bowtie2
-
-[Bowtie2](https://github.com/BenLangmead/bowtie2) performs alignment-based filtering against rRNA reference sequences. Reads that align to the rRNA references are filtered out, and unaligned reads are kept for downstream analysis. This option also requires an rRNA database manifest file specified via `--ribo_database_manifest` or a pre-built Bowtie2 index specified via `--bowtie2_rrna_index`.
+You can override the aligner while keeping other prokaryotic settings:
 
 ```bash
-nextflow run nf-core/rnaseq --remove_ribo_rna --ribo_removal_tool bowtie2 ...
+# Use STAR instead of Bowtie2 with prokaryotic settings
+nextflow run nf-core/rnaseq \
+    --input samplesheet.csv \
+    --fasta genome.fasta \
+    --gff annotation.gff3 \
+    --outdir results \
+    --aligner star_salmon \
+    -profile prokaryotic,docker
 ```
 
-### RiboDetector
-
-[RiboDetector](https://github.com/hzi-bifo/RiboDetector) uses machine learning to identify rRNA reads without requiring a reference database. This makes it particularly useful when working with organisms that lack well-characterized rRNA sequences, or when you want to avoid database licensing requirements.
+When using STAR with `-profile prokaryotic`, the pipeline automatically configures STAR to use CDS features instead of exons for both index building and alignment. STAR's `--alignMatesGapMax` is left at its default in this mode, which permits a much larger gap between paired-end mates than a bacterial genome calls for. Bowtie2 doesn't have this problem, since its `--maxins` default (500 bp) already bounds the fragment size sensibly. If you opt into STAR for prokaryotic data, consider constraining the mate gap to match your library's insert size:
 
 ```bash
-nextflow run nf-core/rnaseq --remove_ribo_rna --ribo_removal_tool ribodetector ...
+--extra_star_align_args '--alignMatesGapMax <MaxInsertSize-2*ReadLength>'
 ```
 
-RiboDetector automatically determines read length from your data and uses its pre-trained neural network model to classify reads.
+#### Annotation sources
 
-#### GPU acceleration for RiboDetector
+For prokaryotic genomes, we recommend using annotations from [Ensembl Bacteria](https://bacteria.ensembl.org/) when available, as these follow consistent formatting conventions. NCBI/RefSeq annotations can also work but may require additional attention:
 
-RiboDetector supports GPU acceleration via `--use_gpu_ribodetector`. When enabled, the pipeline uses a CUDA-enabled container with PyTorch GPU support and switches to the GPU binary automatically.
+- **Contig name matching**: Ensure chromosome/contig names in your FASTA match those in your GTF/GFF. This is a common source of errors when mixing files from different sources.
+- **Empty transcript IDs**: Some bacterial GTFs from RefSeq contain gene entries with empty `transcript_id` fields, which can cause Salmon errors. If you encounter issues, check your annotation file and consider filtering problematic entries.
+
+#### Using GFFREAD independently
+
+The `--gffread_transcript_fasta` parameter can also be used independently of `-profile prokaryotic` for any situation where RSEM fails to extract transcripts correctly (e.g., non-standard annotation formats):
 
 ```bash
-nextflow run nf-core/rnaseq --remove_ribo_rna --ribo_removal_tool ribodetector --use_gpu_ribodetector ...
+nextflow run nf-core/rnaseq \
+    --input samplesheet.csv \
+    --fasta genome.fasta \
+    --gtf annotation.gtf \
+    --gffread_transcript_fasta \
+    --outdir results \
+    -profile docker
 ```
 
-Requirements:
+#### Manual configuration (advanced)
 
-- One or more NVIDIA GPUs (with appropriate drivers installed)
-- A container runtime (Docker, Singularity, or Apptainer); Conda is also supported
-- x86_64 architecture (ARM GPU is not currently supported)
+If you prefer not to use the profile, you can manually configure the pipeline for prokaryotic data. The following parameters are set by `-profile prokaryotic`:
 
-Container GPU flags (`--gpus all` for Docker, `--nv` for Singularity/Apptainer) are automatically applied and can be overridden via `--gpu_container_options`.
+| Parameter                      | Value            | Purpose                                     |
+| ------------------------------ | ---------------- | ------------------------------------------- |
+| `--aligner`                    | `bowtie2_salmon` | Splice-unaware alignment                    |
+| `--gffread_transcript_fasta`   | `true`           | Handle CDS-only annotations                 |
+| `--featurecounts_feature_type` | `CDS`            | QC counting on CDS features                 |
+| `--skip_rseqc`                 | `true`           | Skip eukaryote-specific QC                  |
+| `--skip_dupradar`              | `true`           | Skip eukaryote-specific QC                  |
+| `--skip_qualimap`              | `true`           | Skip eukaryote-specific QC                  |
+| `--skip_bigwig`                | `true`           | Inappropriate for transcriptomic alignments |
 
-## Alignment options
+Additionally, you may want to set:
 
-By default, the pipeline uses [STAR](https://github.com/alexdobin/STAR) (i.e. `--aligner star_salmon`) to map the raw FastQ reads to the reference genome, project the alignments onto the transcriptome and to perform the downstream BAM-level quantification with [Salmon](https://salmon.readthedocs.io/en/latest/salmon.html). STAR is fast but requires a lot of memory to run, typically around 38GB for the Human GRCh37 reference genome. Both `--aligner star_salmon` and `--aligner star_rsem` use STAR for alignment, so you should use the [HISAT2](https://ccb.jhu.edu/software/hisat2/index.shtml) aligner (i.e. `--aligner hisat2`) if you have memory limitations.
+- `--skip_biotype_qc` - if biotype information is not present or not of interest
+- `--skip_deseq2_qc` - if you have fewer than 3 samples per condition
 
-:::note
-Selecting `star_rsem` automatically applies the same STAR settings as [rsem-calculate-expression](https://deweylab.github.io/RSEM/rsem-calculate-expression.html) with the `--star` option. These are based on the ENCODE3 STAR settings, and are as follows:
+Please get in touch with us on the #rnaseq channel in the [nf-core Slack workspace](https://nf-co.re/join) if you are having problems or need any advice.
 
-<details>
-<summary>View STAR parameters</summary>
+### Unique Molecular Identifiers (UMI)
 
-```raw
---outSAMunmapped Within
---outFilterType BySJout
---outFilterMultimapNmax 20
---outFilterMismatchNmax 999
---outFilterMismatchNoverLmax 0.04
---alignIntronMin 20
---alignIntronMax 1000000
---alignMatesGapMax 1000000
---alignSJoverhangMin 8
---alignSJDBoverhangMin 1
---sjdbScore 1
-```
+The pipeline supports Unique Molecular Identifiers to increase the accuracy of the quantification. UMIs are short sequences used to uniquely tag each molecule in a sample library and facilitate the accurate identification of read duplicates. They must be added during library preparation and prior to sequencing, therefore require appropriate arrangements with your sequencing provider.
 
-</details>
+To take UMIs into consideration during a workflow run, specify the `--with_umi` parameter. The pipeline currently supports UMIs, which are embedded within a read's sequence and UMIs, whose sequence is given inside the read's name. Please consult your kit's manual and/or contact your sequencing provider regarding the exact specification.
 
-**NOTE**: With `star_rsem`, STAR runs as a standalone alignment step (the same `STAR_ALIGN` process used by `star_salmon`) and the resulting transcriptome BAM is quantified by RSEM in `--alignments` mode, so STAR is never invoked internally by RSEM. As a result, [`--extra_star_align_args`](#custom-star-parameters) applies to `star_rsem` exactly as it does to `star_salmon`: the flags you supply are merged with the STAR settings above, with your values overriding the defaults on a clash.
-:::
+The `--umitools_grouping_method` parameter affects [how similar, but non-identical UMIs](https://umi-tools.readthedocs.io/en/latest/reference/dedup.html#method) are treated. `directional`, the default setting, is most accurate, but computationally very demanding. Consider `percentile` or `unique` if processing many samples.
 
-You also have the option to pseudoalign and quantify your data directly with [Salmon](https://salmon.readthedocs.io/en/latest/salmon.html) or [Kallisto](https://pachterlab.github.io/kallisto/) by specifying `salmon` or `kallisto` to the `--pseudo_aligner` parameter. The selected pseudoaligner will then be run in addition to the standard alignment workflow defined by `--aligner`, mainly because it allows you to obtain QC metrics with respect to the genomic alignments. However, you can provide the `--skip_alignment` parameter if you would like to run Salmon or Kallisto in isolation. By default, the pipeline will use the genome fasta and gtf file to generate the transcripts fasta file, and then to build the Salmon index. You can override these parameters using the `--transcript_fasta` and `--salmon_index` parameters, respectively.
+#### Examples:
 
-The library preparation protocol (library type) used by Salmon quantification is inferred by the pipeline based on the information provided in the samplesheet, however, you can override it using the `--salmon_quant_libtype` parameter. You can find the available options in the [Salmon documentation](https://salmon.readthedocs.io/en/latest/library_type.html). Similarly, strandedness is taken from the sample sheet or calculated automatically, and passed to Kallisto on a per-library basis, but you can apply a global override by setting the Kallisto strandedness parameters in `--extra_kallisto_quant_args` like `--extra_kallisto_quant_args '--fr-stranded'` see the [Kallisto documentation](https://pachterlab.github.io/kallisto/manual).
+| UMI type     | Source                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Pipeline parameters                                                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| In read name | [Illumina BCL convert >3.7.5](https://emea.support.illumina.com/content/dam/illumina-support/documents/documentation/software_documentation/bcl_convert/bcl-convert-v3-7-5-software-guide-1000000163594-00.pdf)                                                                                                                                                                                                                                               | `--with_umi --skip_umi_extract --umitools_umi_separator ":"`                                                                                                                |
+| In sequence  | [Lexogen QuantSeq® 3’ mRNA-Seq V2 FWD](https://www.lexogen.com/quantseq-3mrna-sequencing) + [UMI Second Strand Synthesis Module](https://faqs.lexogen.com/faq/how-can-i-add-umis-to-my-quantseq-libraries)                                                                                                                                                                                                                                                    | `--with_umi --umitools_extract_method "regex" --umitools_bc_pattern "^(?P<umi_1>.{6})(?P<discard_1>.{4}).*"`                                                                |
+| In sequence  | [Lexogen CORALL® Total RNA-Seq V1](https://www.lexogen.com/corall-total-rna-seq/)<br> > _mind [Appendix H](https://www.lexogen.com/wp-content/uploads/2020/04/095UG190V0130_CORALL-Total-RNA-Seq_2020-03-31.pdf) regarding optional trimming_                                                                                                                                                                                                                 | `--with_umi --umitools_extract_method "regex" --umitools_bc_pattern "^(?P<umi_1>.{12}).*"`<br>Optional: `--clip_r2 9 --three_prime_clip_r2 12`                              |
+| In sequence  | Takara Bio [SMART-Seq Total RNA Pico Input with UMIs](https://www.takarabio.com/documents/User%20Manual/SMART/SMART-Seq%20Total%20RNA%20Pico%20Input%20with%20UMIs%20%28ZapR%20Mammalian%29%20User%20Manual.pdf) and [SMARTer® Stranded Total RNA-Seq Kit v3](https://www.takarabio.com/documents/User%20Manual/SMARTer%20Stranded%20Total%20RNA/SMARTer%20Stranded%20Total%20RNA-Seq%20Kit%20v3%20-%20Pico%20Input%20Mammalian%20User%20Manual-a_114950.pdf) | `--with_umi --umitools_extract_method "regex" --umitools_bc_pattern2 "^(?P<umi_1>.{8})(?P<discard_1>.{6}).*"`                                                               |
+| In sequence  | [Watchmaker mRNA Library Prep Kit](https://watchmakergenomics.com/wp-content/uploads/2023/11/M223_mRNA-Library-Prep-Kit-_UG_WMUG214_v1-1-0823.pdf) with [Twist UMI Adapter System](https://www.twistbioscience.com/sites/default/files/resources/2023-03/DOC-001337_TechNote-ProcessingSequencingDataUtilizingUMI-REV1-singles.pdf)                                                                                                                           | `--with_umi --umitools_extract_method "regex" --umitools_bc_pattern "^(?P<umi_1>.{5})(?P<discard_1>.{2}).*" --umitools_bc_pattern2 "^(?P<umi_2>.{5})(?P<discard_2>.{2}).*"` |
 
-When running Salmon in mapping-based mode via `--pseudo_aligner salmon`, supplying a genome fasta via `--fasta` and not supplying a Salmon index, the entire genome of the organism is used by default for the decoy-aware transcriptome when creating the indices, as is recommended (see second bulleted option in [Salmon documentation](https://salmon.readthedocs.io/en/latest/salmon.html#preparing-transcriptome-indices-mapping-based-mode)). If you do not supply a FASTA file or an index, Salmon will index without those decoys, using only transcript sequences in the index. This second option is not usually recommended, but may be useful in limited circumstances. Note that Kallisto does not index with genomic sequences.
-
-By default, Salmon collapses transcripts with identical sequence during indexing: only one representative of each set of exact-sequence duplicates is kept in the index, and the rest are dropped from `quant.sf` entirely (see the [Salmon docs](https://github.com/COMBINE-lab/salmon/issues/214#issuecomment-381580235)). This is deliberate, since duplicate sequences are statistically indistinguishable and Salmon cannot assign reads between them, but it means a transcript you supplied can be silently absent from the results with no error. Every duplicate cluster, dropped or not, is recorded in `duplicate_clusters.tsv` inside the Salmon index directory (`--save_reference`). If you'd rather retain all transcripts, pass Salmon's `--keepDuplicates` flag via `--extra_salmon_index_args`, which takes priority over the pipeline's own `--gencode`/`-k` flags if it duplicates one of them:
-
-```bash
---extra_salmon_index_args "--keepDuplicates"
-```
-
-Two additional parameters `--extra_star_align_args` and `--extra_salmon_quant_args` were added in v3.10 of the pipeline that allow you to append any custom parameters to the STAR align and Salmon quant commands, respectively. Note, the `--seqBias` and `--gcBias` are not provided to Salmon quant by default so you can provide these via `--extra_salmon_quant_args '--seqBias --gcBias'` if required. You can now also supply additional arguments to Kallisto via `--extra_kallisto_quant_args`.
-
-:::note
-You can use `--skip_alignment --skip_pseudo_alignment` if you only want to run the pre-processing QC steps in the pipeline like FastQ, trimming etc. This will skip alignment, pseudoalignment and any post-alignment processing steps.
-:::
-
-Note that `--skip_alignment` and `--skip_pseudo_alignment` prevent both the execution of alignment/pseudoalignment steps and the building of their corresponding indices. For example, using `--skip_alignment` with `--aligner star_salmon` will skip both STAR alignment and index building.
-
-### Sentieon acceleration for STAR
-
-The STAR aligner can be accelerated through its Sentieon implemention using the parameter `--use_sentieon_star`.
-
-Sentieon is a commercial solution to process genomics data, requiring a paid license. Sentieon's tooling contains an accelerated version of the [`STAR` aligner](https://support.sentieon.com/manual/usages/general/?highlight=star#star-binary), which nf-core/rnaseq supports. In order to use those functions, the user will need to supply a license for Sentieon.
-
-Sentieon supply license in the form of a string-value (a url) or a file. It should be base64-encoded and stored in a nextflow secret named `SENTIEON_LICENSE_BASE64`. If a license string (url) is supplied, then the nextflow secret should be set like this:
-
-```bash
-nextflow secrets set SENTIEON_LICENSE_BASE64 $(echo -n <sentieon_license_string> | base64 -w 0)
-```
-
-:::note
-<sentieon_license_string> is formatted as `IP:Port` for example: `12.12.12.12:8990`
-:::
-
-If a license file is supplied, then the nextflow secret should be set like this:
-
-```bash
-nextflow secrets set SENTIEON_LICENSE_BASE64 \$(cat <sentieon_license_file.lic> | base64 -w 0)
-```
-
-:::note
-If you're looking for documentation on how the nf-core Sentieon GitHub Actions and Sentieon License Server are set up: [Here be dragons.](https://github.com/nf-core/ops/blob/main/pulumi/sentieon_license_server/README.md)
-
-For detailed instructions on how to test the modules and subworkflows separately, see [here](https://github.com/nf-core/modules/blob/master/modules/nf-core/sentieon/README.md).
-:::
+> _No warranty for the accuracy or completeness of the parameters is implied_
 
 ### Parabricks GPU acceleration for STAR
 
@@ -542,7 +400,258 @@ Key considerations when adapting this for your environment:
 Do not use `--genome` with `--use_parabricks_star`. The pre-built iGenomes STAR indices are incompatible with Parabricks' bundled STAR version. Supply `--fasta` and `--gtf` explicitly instead.
 :::
 
-### RustQC: accelerated post-alignment QC (experimental)
+### GPU acceleration for RiboDetector
+
+RiboDetector supports GPU acceleration via `--use_gpu_ribodetector`. When enabled, the pipeline uses a CUDA-enabled container with PyTorch GPU support and switches to the GPU binary automatically.
+
+```bash
+nextflow run nf-core/rnaseq --remove_ribo_rna --ribo_removal_tool ribodetector --use_gpu_ribodetector ...
+```
+
+Requirements:
+
+- One or more NVIDIA GPUs (with appropriate drivers installed)
+- A container runtime (Docker, Singularity, or Apptainer); Conda is also supported
+- x86_64 architecture (ARM GPU is not currently supported)
+
+Container GPU flags (`--gpus all` for Docker, `--nv` for Singularity/Apptainer) are automatically applied and can be overridden via `--gpu_container_options`.
+
+### Large chromosomes (plant genomes)
+
+Genomes with very large chromosomes (>500 Mb), such as plant genomes, may encounter failures in the RSeQC `inner_distance` module due to a known limitation in the underlying bx-python library. The bx-python BitSet implementation has a maximum capacity of approximately 537 million bases, which can be exceeded by chromosomes in organisms like wheat, barley, and other plants.
+
+If you encounter an error message similar to `IndexError: [coordinate] is larger than the size of this BitSet (536870912)`, you can work around this by excluding the `inner_distance` module from RSeQC analysis:
+
+```bash
+--rseqc_modules 'bam_stat,infer_experiment,junction_annotation,junction_saturation,read_distribution,read_duplication'
+```
+
+This removes `inner_distance` from the default list of RSeQC modules while retaining all other quality control metrics. Note that the inner_distance metric is only relevant for paired-end data and provides information about fragment size distribution.
+
+For more information, see the upstream issues:
+
+- [nf-core/rnaseq#608](https://github.com/nf-core/rnaseq/issues/608)
+- [bxlab/bx-python#67](https://github.com/bxlab/bx-python/issues/67)
+
+## Pipeline step reference
+
+### Sequencing data quality assessment
+
+#### Linting
+
+By default, the pipeline will run [fq lint](https://github.com/stjude-rust-labs/fq) on all input FASTQ files, both at the start of preprocessing and after each preprocessing step that manipulates FASTQ files. If errors are found, and error will be reported and the workflow will stop.
+
+The `extra_fqlint_args` parameter can be manipulated to disable [any validator](https://github.com/stjude-rust-labs/fq?tab=readme-ov-file#validators) from `fq` you wish. For example, we have found that checks on the names of paired reads are prone to failure, so that check is disabled by default (setting `extra_fqlint_args` to `--disable-validator P001`).
+
+#### Strandedness Prediction
+
+If you set the strandedness value to `auto`, the pipeline will sub-sample the input FastQ files to 1 million reads, use Salmon Quant to automatically infer the strandedness, and then propagate this information through the rest of the pipeline. This behavior is controlled by the `--stranded_threshold` and `--unstranded_threshold` parameters, which are set to 0.8 and 0.1 by default, respectively. This means:
+
+- **Forward stranded:** At least 80% of the fragments are in the 'forward' orientation.
+- **Unstranded:** The forward and reverse fractions differ by less than 10%.
+- **Undetermined:** Samples that do not meet either criterion, possibly indicating issues such as genomic DNA contamination.
+
+**Note:** These thresholds apply to both the strandedness inferred from Salmon outputs for input to the pipeline and how strandedness is inferred from RSeQC results using pipeline outputs.
+
+##### Usage Examples
+
+1. **Forward Stranded Sample:**
+   - Forward fraction: 0.85
+   - Reverse fraction: 0.15
+   - **Classification:** Forward stranded
+
+2. **Reverse Stranded Sample:**
+   - Forward fraction: 0.1
+   - Reverse fraction: 0.9
+   - **Classification:** Reverse stranded
+
+3. **Unstranded Sample:**
+   - Forward fraction: 0.45
+   - Reverse fraction: 0.55
+   - **Classification:** Unstranded
+
+4. **Undetermined Sample:**
+   - Forward fraction: 0.6
+   - Reverse fraction: 0.4
+   - **Classification:** Undetermined
+
+You can control the stringency of this behavior with `--stranded_threshold` and `--unstranded_threshold`.
+
+##### Errors and Reporting
+
+The results of strandedness inference are displayed in the MultiQC report under the top-level 'Strandedness checks' section, which contains two sub-reports:
+
+- **Strandedness: inference summary** - one row per sample with the strandedness declared in the samplesheet, the values inferred by Salmon and RSeQC (where active), and a per-method certainty percentage (the fragment proportion attributable to the inferred strand). A pass/fail status is shown whenever RSeQC `infer_experiment` runs: RSeQC's call is compared against Salmon's auto-inference for `auto` samples and against the samplesheet value otherwise. The status column shows '-' when RSeQC didn't run and only the Salmon call is available. Per-component sense / antisense / unstranded percentages for each method are available as additional columns hidden by default - enable them via the **Configure columns** button above the table if you want to see the underlying composition.
+- **Strandedness: read composition** - stacked percentage bars of sense / antisense / unstranded fragments per sample. When both Salmon and RSeQC produced an inference, a dataset switcher above the plot lets you flip between the two methods' views.
+
+If RSeQC disagrees with the expected strandedness, or returns 'undetermined' (which can indicate gDNA contamination), the summary row is marked as a fail. When RSeQC isn't active (e.g. `--skip_rseqc`, `--skip_qc`), Salmon's auto-inference is still surfaced so the user always sees what the pipeline determined - just without a cross-check status.
+
+![MultiQC - Strand check table](images/mqc_strand_check.png)
+
+##### Failing the run on per-sample check failures
+
+By default, a sample with too few trimmed reads (`--min_trimmed_reads`) or a low mapping rate (`--min_mapped_reads`) is skipped downstream and reported in MultiQC, and a sample set to `auto` whose strandedness Salmon cannot determine is processed as `unstranded`. A sample skipped for `--min_trimmed_reads` is left out of all later steps. A sample skipped for `--min_mapped_reads` is left out of quantification (the aligner's merged count tables), duplicate marking, StringTie, featureCounts, bigWig and post-alignment QC, but is still quantified by `--pseudo_aligner` if one is set. In all cases the run still completes successfully. To fail the run instead, enable the matching option:
+
+- `--fail_on_low_trimmed_reads`: fewer reads than `--min_trimmed_reads` remain after trimming.
+- `--fail_on_low_mapped_reads`: the mapping rate is below `--min_mapped_reads`.
+- `--fail_on_undetermined_strandedness`: strandedness is `auto` but could not be determined.
+
+Samples that fail an enabled check are excluded from downstream steps and reported as a failed `SAMPLE_CHECK_FAILED` task whose error explains why, so the failure follows your `errorStrategy`. With the default `finish` strategy the run stops once running tasks complete. To let all other samples finish and still exit with an error, add `process.errorStrategy = 'ignore'` and `workflow.failOnIgnore = true` to a custom config. For an undetermined strandedness, set `strandedness` explicitly for that sample in the samplesheet and rerun with `-resume`.
+
+The **Configure columns** dialog above the summary table lets you toggle the hidden per-component percentages on:
+
+![MultiQC - Strandedness Configure columns modal](images/mqc_strand_check_columns.png)
+
+Be sure to check the strandedness section when reviewing the QC for your samples.
+
+### Sequencing data trimming
+
+#### FASTQ sampling
+
+If you would like to reduce the number of reads used in the analysis, for example to test pipeline operation with limited resource usage, you can make use of the FASTP option for trimming (see below). FASTP has an option to take the first `n` reads of input FASTQ file(s), so this can be used to reduce the reads passed to subsequent steps. For example, to pass only the first 10,000 reads for trimming you would set input paramters like:
+
+```bash
+--trimmer fastp --extra_fastp_args '--reads_to_process 10000'
+```
+
+#### Adapter trimming options
+
+[Trim Galore!](https://github.com/FelixKrueger/TrimGalore) v2.0+ ([website](https://www.trimgalore.com)) is a faithful Rust rewrite of the original wrapper around Cutadapt and FastQC for quality and adapter trimming on FastQ files. Trim Galore! will automatically detect and trim the appropriate adapter sequence. It is the default trimming tool used by this pipeline, however you can use fastp instead by specifying the `--trimmer fastp` parameter. [fastp](https://github.com/OpenGene/fastp) is a tool designed to provide fast, all-in-one preprocessing for FastQ files. It has been developed in C++ with multithreading support to achieve higher performance. You can specify additional options for Trim Galore! and fastp via the `--extra_trimgalore_args` and `--extra_fastp_args` parameters, respectively. Prefer `--extra_trimgalore_args` to a custom `ext.args` for `TRIMGALORE`: when Trim Galore! trims, the pipeline skips the separate raw FastQC and relies on the `--fastqc_raw` flag it sets in `ext.args`.
+
+:::note
+The pipeline sets Trim Galore’s `--cores` argument to the allocated CPUs minus 3 for single-end reads or minus 4 for paired-end reads, leaving CPUs available for I/O threads. The value passed to `--cores` is constrained to 1–8. With the default allocation of 12 CPUs, this gives `--cores 8` for both single-end and paired-end reads; a retry raises only the memory.
+:::
+
+#### rRNA removal options
+
+Ribosomal RNA (rRNA) removal can be enabled with the `--remove_ribo_rna` parameter. The pipeline supports three different tools for rRNA removal, selectable via the `--ribo_removal_tool` parameter.
+
+> [!TIP]
+> For tools that use a reference database (SortMeRNA and Bowtie2), although rRNA is the primary target, the reference database can include additional abundant contaminant sequences you wish to remove, such as tRNAs or other non-coding RNAs. Simply add the paths to your custom FASTA files in the manifest file.
+
+##### SortMeRNA (default)
+
+[SortMeRNA](https://github.com/biocore/sortmerna) uses k-mer matching against rRNA databases to identify and filter rRNA reads. This is the default option and requires an rRNA database manifest file.
+
+```bash
+nextflow run nf-core/rnaseq --remove_ribo_rna --ribo_removal_tool sortmerna ...
+```
+
+By default, the pipeline uses [`smr_v4.3_fast_db`](https://github.com/sortmerna/sortmerna/releases/tag/v4.3.7), a SILVA 138 and Rfam build clustered at 85/90 % (SILVA) and 90 % (Rfam). It covers archaeal, bacterial and eukaryotic 16S/18S/23S/28S rRNAs plus 5S/5.8S. The URL is listed in `assets/rrna-db-defaults.txt`, which is the default value of the `--ribo_database_manifest` parameter. SILVA 138+ is distributed under [CC-BY 4.0](https://www.arb-silva.de/silva-license-information), which permits commercial use with attribution.
+
+SortMeRNA publishes four pre-built databases on its [v4.3.7 release](https://github.com/sortmerna/sortmerna/releases/tag/v4.3.7). They are the same underlying SILVA 138 + Rfam sequences progressively clustered: coarser clustering means a smaller reference, a smaller index and a faster run, at the cost of some sensitivity. The pipeline decompresses the gzipped FASTA before use.
+
+| Variant                            | Clustering               | Asset (gz) | Use when                                                                          |
+| ---------------------------------- | ------------------------ | ---------- | --------------------------------------------------------------------------------- |
+| `smr_v4.3_fast_db`                 | SILVA 85/90 %, Rfam 90 % | ~17 MB     | Pipeline default. Routine bulk RNA-seq with good-quality input                    |
+| `smr_v4.3_default_db`              | SILVA 90/95 %, Rfam 95 % | ~36 MB     | SortMeRNA upstream's balanced recommendation; moderate extra index footprint      |
+| `smr_v4.3_sensitive_db`            | SILVA 97 %, Rfam 97 %    | ~93 MB     | High-rRNA samples (e.g. total RNA without rRNA depletion), rare-lineage organisms |
+| `smr_v4.3_sensitive_db_rfam_seeds` | SILVA 97 % + Rfam seeds  | ~90 MB     | Maximum sensitivity, including the full Rfam seed set for non-rRNA ncRNA families |
+
+Picking a variant: `fast` keeps the index footprint close to what earlier pipeline versions used (~1-2 GB); `sensitive` and `sensitive_rfam_seeds` roughly triple that. Index size is a one-off cost per work directory (results are cached), but per-sample SortMeRNA memory and runtime also scale with the reference.
+
+To switch variant or use your own references, write a manifest file listing one FASTA URL or local path per line and pass it via `--ribo_database_manifest my_manifest.txt`. For example, a one-line manifest selecting the `default` variant would contain `https://github.com/sortmerna/sortmerna/releases/download/v4.3.7/smr_v4.3_default_db.fasta.gz`.
+
+Both plain `.fasta` and `.fasta.gz` entries are accepted; gzipped files are decompressed automatically before being handed to SortMeRNA.
+
+##### Bowtie2
+
+[Bowtie2](https://github.com/BenLangmead/bowtie2) performs alignment-based filtering against rRNA reference sequences. Reads that align to the rRNA references are filtered out, and unaligned reads are kept for downstream analysis. This option also requires an rRNA database manifest file specified via `--ribo_database_manifest` or a pre-built Bowtie2 index specified via `--bowtie2_rrna_index`.
+
+```bash
+nextflow run nf-core/rnaseq --remove_ribo_rna --ribo_removal_tool bowtie2 ...
+```
+
+##### RiboDetector
+
+[RiboDetector](https://github.com/hzi-bifo/RiboDetector) uses machine learning to identify rRNA reads without requiring a reference database. This makes it particularly useful when working with organisms that lack well-characterized rRNA sequences, or when you want to avoid database licensing requirements.
+
+```bash
+nextflow run nf-core/rnaseq --remove_ribo_rna --ribo_removal_tool ribodetector ...
+```
+
+RiboDetector automatically determines read length from your data and uses its pre-trained neural network model to classify reads. See [GPU acceleration for RiboDetector](#gpu-acceleration-for-ribodetector) for GPU settings.
+
+### Alignment options
+
+By default, the pipeline uses [STAR](https://github.com/alexdobin/STAR) (i.e. `--aligner star_salmon`) to map the raw FastQ reads to the reference genome, project the alignments onto the transcriptome and to perform the downstream BAM-level quantification with [Salmon](https://salmon.readthedocs.io/en/latest/salmon.html). STAR is fast but requires a lot of memory to run, typically around 38GB for the Human GRCh37 reference genome. Both `--aligner star_salmon` and `--aligner star_rsem` use STAR for alignment, so you should use the [HISAT2](https://ccb.jhu.edu/software/hisat2/index.shtml) aligner (i.e. `--aligner hisat2`) if you have memory limitations.
+
+:::note
+Selecting `star_rsem` automatically applies the same STAR settings as [rsem-calculate-expression](https://deweylab.github.io/RSEM/rsem-calculate-expression.html) with the `--star` option. These are based on the ENCODE3 STAR settings, and are as follows:
+
+<details>
+<summary>View STAR parameters</summary>
+
+```raw
+--outSAMunmapped Within
+--outFilterType BySJout
+--outFilterMultimapNmax 20
+--outFilterMismatchNmax 999
+--outFilterMismatchNoverLmax 0.04
+--alignIntronMin 20
+--alignIntronMax 1000000
+--alignMatesGapMax 1000000
+--alignSJoverhangMin 8
+--alignSJDBoverhangMin 1
+--sjdbScore 1
+```
+
+</details>
+
+**NOTE**: With `star_rsem`, STAR runs as a standalone alignment step (the same `STAR_ALIGN` process used by `star_salmon`) and the resulting transcriptome BAM is quantified by RSEM in `--alignments` mode, so STAR is never invoked internally by RSEM. As a result, [`--extra_star_align_args`](#custom-star-parameters) applies to `star_rsem` exactly as it does to `star_salmon`: the flags you supply are merged with the STAR settings above, with your values overriding the defaults on a clash.
+:::
+
+You also have the option to pseudoalign and quantify your data directly with [Salmon](https://salmon.readthedocs.io/en/latest/salmon.html) or [Kallisto](https://pachterlab.github.io/kallisto/) by specifying `salmon` or `kallisto` to the `--pseudo_aligner` parameter. The selected pseudoaligner will then be run in addition to the standard alignment workflow defined by `--aligner`, mainly because it allows you to obtain QC metrics with respect to the genomic alignments. However, you can provide the `--skip_alignment` parameter if you would like to run Salmon or Kallisto in isolation. By default, the pipeline will use the genome fasta and gtf file to generate the transcripts fasta file, and then to build the Salmon index. You can override these parameters using the `--transcript_fasta` and `--salmon_index` parameters, respectively.
+
+The library preparation protocol (library type) used by Salmon quantification is inferred by the pipeline based on the information provided in the samplesheet, however, you can override it using the `--salmon_quant_libtype` parameter. You can find the available options in the [Salmon documentation](https://salmon.readthedocs.io/en/latest/library_type.html). Similarly, strandedness is taken from the sample sheet or calculated automatically, and passed to Kallisto on a per-library basis, but you can apply a global override by setting the Kallisto strandedness parameters in `--extra_kallisto_quant_args` like `--extra_kallisto_quant_args '--fr-stranded'` see the [Kallisto documentation](https://pachterlab.github.io/kallisto/manual).
+
+When running Salmon in mapping-based mode via `--pseudo_aligner salmon`, supplying a genome fasta via `--fasta` and not supplying a Salmon index, the entire genome of the organism is used by default for the decoy-aware transcriptome when creating the indices, as is recommended (see second bulleted option in [Salmon documentation](https://salmon.readthedocs.io/en/latest/salmon.html#preparing-transcriptome-indices-mapping-based-mode)). If you do not supply a FASTA file or an index, Salmon will index without those decoys, using only transcript sequences in the index. This second option is not usually recommended, but may be useful in limited circumstances. Note that Kallisto does not index with genomic sequences.
+
+By default, Salmon collapses transcripts with identical sequence during indexing: only one representative of each set of exact-sequence duplicates is kept in the index, and the rest are dropped from `quant.sf` entirely (see the [Salmon docs](https://github.com/COMBINE-lab/salmon/issues/214#issuecomment-381580235)). This is deliberate, since duplicate sequences are statistically indistinguishable and Salmon cannot assign reads between them, but it means a transcript you supplied can be silently absent from the results with no error. Every duplicate cluster, dropped or not, is recorded in `duplicate_clusters.tsv` inside the Salmon index directory (`--save_reference`). If you'd rather retain all transcripts, pass Salmon's `--keepDuplicates` flag via `--extra_salmon_index_args`, which takes priority over the pipeline's own `--gencode`/`-k` flags if it duplicates one of them:
+
+```bash
+--extra_salmon_index_args "--keepDuplicates"
+```
+
+Two additional parameters `--extra_star_align_args` and `--extra_salmon_quant_args` were added in v3.10 of the pipeline that allow you to append any custom parameters to the STAR align and Salmon quant commands, respectively. Note, the `--seqBias` and `--gcBias` are not provided to Salmon quant by default so you can provide these via `--extra_salmon_quant_args '--seqBias --gcBias'` if required. You can now also supply additional arguments to Kallisto via `--extra_kallisto_quant_args`.
+
+:::note
+You can use `--skip_alignment --skip_pseudo_alignment` if you only want to run the pre-processing QC steps in the pipeline like FastQ, trimming etc. This will skip alignment, pseudoalignment and any post-alignment processing steps.
+:::
+
+Note that `--skip_alignment` and `--skip_pseudo_alignment` prevent both the execution of alignment/pseudoalignment steps and the building of their corresponding indices. For example, using `--skip_alignment` with `--aligner star_salmon` will skip both STAR alignment and index building.
+
+#### Sentieon acceleration for STAR
+
+The STAR aligner can be accelerated through its Sentieon implemention using the parameter `--use_sentieon_star`.
+
+Sentieon is a commercial solution to process genomics data, requiring a paid license. Sentieon's tooling contains an accelerated version of the [`STAR` aligner](https://support.sentieon.com/manual/usages/general/?highlight=star#star-binary), which nf-core/rnaseq supports. In order to use those functions, the user will need to supply a license for Sentieon.
+
+Sentieon supply license in the form of a string-value (a url) or a file. It should be base64-encoded and stored in a nextflow secret named `SENTIEON_LICENSE_BASE64`. If a license string (url) is supplied, then the nextflow secret should be set like this:
+
+```bash
+nextflow secrets set SENTIEON_LICENSE_BASE64 $(echo -n <sentieon_license_string> | base64 -w 0)
+```
+
+:::note
+<sentieon_license_string> is formatted as `IP:Port` for example: `12.12.12.12:8990`
+:::
+
+If a license file is supplied, then the nextflow secret should be set like this:
+
+```bash
+nextflow secrets set SENTIEON_LICENSE_BASE64 \$(cat <sentieon_license_file.lic> | base64 -w 0)
+```
+
+:::note
+If you're looking for documentation on how the nf-core Sentieon GitHub Actions and Sentieon License Server are set up: [Here be dragons.](https://github.com/nf-core/ops/blob/main/pulumi/sentieon_license_server/README.md)
+
+For detailed instructions on how to test the modules and subworkflows separately, see [here](https://github.com/nf-core/modules/blob/master/modules/nf-core/sentieon/README.md).
+:::
+
+### Post-alignment quality control
+
+#### RustQC: accelerated post-alignment QC (experimental)
 
 :::warning
 RustQC support is experimental. We recommend trialling it alongside the default QC path on a pilot subset of your data before switching over for production runs. Results are designed to match the upstream tools, but minor numerical differences exist in some outputs (see below).
@@ -564,9 +673,9 @@ nextflow run nf-core/rnaseq \
     -profile docker
 ```
 
-RustQC outputs are published under `<ALIGNER>/rustqc/` with subdirectories matching the tools they replace (e.g. `rustqc/rseqc/bam_stat/`, `rustqc/qualimap/`). See the [output documentation](#rustqc) for the full list of files.
+RustQC outputs are published under `<ALIGNER>/rustqc/` with subdirectories matching the tools they replace (e.g. `rustqc/rseqc/bam_stat/`, `rustqc/qualimap/`). See the [output documentation](output.md#rustqc) for the full list of files.
 
-#### Preseq and TIN
+##### Preseq and TIN
 
 The nf-core/rnaseq pipeline does not normally run Preseq and `tin.py` by default, as these QC steps are very slow and error prone. They are included in RustQC by default however, so these results will be produced when using `--use_rustqc`.
 
@@ -577,11 +686,11 @@ The upstream tools can be enabled with the following options:
 --rseqc_modules bam_stat,inner_distance,infer_experiment,junction_annotation,junction_saturation,read_distribution,read_duplication,tin
 ```
 
-#### Validation status
+##### Validation status
 
 RustQC has been validated against the default QC tools on the nf-core/rnaseq test dataset (5 yeast samples, mixed PE/SE). The majority of outputs are byte-for-byte identical. Where differences exist (e.g. floating-point precision in curve fitting, randomized subsampling in TIN, and cosmetic formatting), they are minor and do not affect biological interpretation or MultiQC report content.
 
-## Quantification options
+### Quantification options
 
 The current options align with STAR and quantify using either Salmon (`--aligner star_salmon`) / RSEM (`--aligner star_rsem`). You also have the option to pseudoalign and quantify your data with Salmon or Kallisto by providing the `--pseudo_aligner salmon` or `--pseudo_aligner kallisto` parameter, respectively.
 
@@ -589,7 +698,7 @@ Since v3.0 of the pipeline, featureCounts is no longer used to perform gene/tran
 
 For similar reasons, quantification will not be performed if using `--aligner hisat2` due to the lack of an appropriate option to calculate accurate expression estimates from HISAT2 derived genomic alignments - this may change in future releases (see [#822](https://github.com/nf-core/rnaseq/issues/822)). HISAT2 has been made available for those who have a preference for the alignment, QC and other types of downstream analysis compatible with it's output. You can append any custom parameters to the HISAT2 align command via `--extra_hisat2_align_args`, matching the `--extra_star_align_args`/`--extra_salmon_quant_args` pattern used by the other aligners.
 
-### Per-sample quantification (`--skip_quantification_merge`)
+#### Per-sample quantification (`--skip_quantification_merge`)
 
 By default, the pipeline merges quantification results across all samples, producing cross-sample count matrices, SummarizedExperiment objects, and a single merged MultiQC report. This works well for typical experiments, but can become a bottleneck for very large cohorts (hundreds to thousands of samples) where:
 
@@ -643,31 +752,11 @@ nextflow run nf-core/rnaseq \
 Per-sample tximport TSVs can be combined downstream using standard R or Python tooling if cross-sample matrices are needed later. This gives you flexibility to run the pipeline incrementally as new samples arrive without reprocessing the entire cohort. Note that `lengthScaledTPM` cannot simply be concatenated and must be recomputed by passing all `quant.sf` files to a single tximport call.
 :::
 
-### Unique Molecular Identifiers (UMI)
-
-The pipeline supports Unique Molecular Identifiers to increase the accuracy of the quantification. UMIs are short sequences used to uniquely tag each molecule in a sample library and facilitate the accurate identification of read duplicates. They must be added during library preparation and prior to sequencing, therefore require appropriate arrangements with your sequencing provider.
-
-To take UMIs into consideration during a workflow run, specify the `--with_umi` parameter. The pipeline currently supports UMIs, which are embedded within a read's sequence and UMIs, whose sequence is given inside the read's name. Please consult your kit's manual and/or contact your sequencing provider regarding the exact specification.
-
-The `--umitools_grouping_method` parameter affects [how similar, but non-identical UMIs](https://umi-tools.readthedocs.io/en/latest/reference/dedup.html#method) are treated. `directional`, the default setting, is most accurate, but computationally very demanding. Consider `percentile` or `unique` if processing many samples.
-
-#### Examples:
-
-| UMI type     | Source                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Pipeline parameters                                                                                                                                                         |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| In read name | [Illumina BCL convert >3.7.5](https://emea.support.illumina.com/content/dam/illumina-support/documents/documentation/software_documentation/bcl_convert/bcl-convert-v3-7-5-software-guide-1000000163594-00.pdf)                                                                                                                                                                                                                                               | `--with_umi --skip_umi_extract --umitools_umi_separator ":"`                                                                                                                |
-| In sequence  | [Lexogen QuantSeq® 3’ mRNA-Seq V2 FWD](https://www.lexogen.com/quantseq-3mrna-sequencing) + [UMI Second Strand Synthesis Module](https://faqs.lexogen.com/faq/how-can-i-add-umis-to-my-quantseq-libraries)                                                                                                                                                                                                                                                    | `--with_umi --umitools_extract_method "regex" --umitools_bc_pattern "^(?P<umi_1>.{6})(?P<discard_1>.{4}).*"`                                                                |
-| In sequence  | [Lexogen CORALL® Total RNA-Seq V1](https://www.lexogen.com/corall-total-rna-seq/)<br> > _mind [Appendix H](https://www.lexogen.com/wp-content/uploads/2020/04/095UG190V0130_CORALL-Total-RNA-Seq_2020-03-31.pdf) regarding optional trimming_                                                                                                                                                                                                                 | `--with_umi --umitools_extract_method "regex" --umitools_bc_pattern "^(?P<umi_1>.{12}).*"`<br>Optional: `--clip_r2 9 --three_prime_clip_r2 12`                              |
-| In sequence  | Takara Bio [SMART-Seq Total RNA Pico Input with UMIs](https://www.takarabio.com/documents/User%20Manual/SMART/SMART-Seq%20Total%20RNA%20Pico%20Input%20with%20UMIs%20%28ZapR%20Mammalian%29%20User%20Manual.pdf) and [SMARTer® Stranded Total RNA-Seq Kit v3](https://www.takarabio.com/documents/User%20Manual/SMARTer%20Stranded%20Total%20RNA/SMARTer%20Stranded%20Total%20RNA-Seq%20Kit%20v3%20-%20Pico%20Input%20Mammalian%20User%20Manual-a_114950.pdf) | `--with_umi --umitools_extract_method "regex" --umitools_bc_pattern2 "^(?P<umi_1>.{8})(?P<discard_1>.{6}).*"`                                                               |
-| In sequence  | [Watchmaker mRNA Library Prep Kit](https://watchmakergenomics.com/wp-content/uploads/2023/11/M223_mRNA-Library-Prep-Kit-_UG_WMUG214_v1-1-0823.pdf) with [Twist UMI Adapter System](https://www.twistbioscience.com/sites/default/files/resources/2023-03/DOC-001337_TechNote-ProcessingSequencingDataUtilizingUMI-REV1-singles.pdf)                                                                                                                           | `--with_umi --umitools_extract_method "regex" --umitools_bc_pattern "^(?P<umi_1>.{5})(?P<discard_1>.{2}).*" --umitools_bc_pattern2 "^(?P<umi_2>.{5})(?P<discard_2>.{2}).*"` |
-
-> _No warranty for the accuracy or completeness of the parameters is implied_
-
-### 3′ digital gene expression assays
+#### 3′ digital gene expression assays
 
 Some bulk RNA-seq library preparation protocols capture only a 3' tag from each transcript, e.g. [3'Pool-seq](https://pubmed.ncbi.nlm.nih.gov/31959126/), [DRUG-seq](https://pubs.acs.org/doi/10.1021/acschembio.1c00920), [BRB-seq](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-019-1671-x) or Lexogen's commercial [QuantSeq 3' mRNA-seq FWD](https://www.lexogen.com/quantseq-3mrna-sequencing/) protocol. The following parameters have been validated for `QuantSeq 3' mRNA-seq FWD` data, and provide useful starting points for other 3' RNA-seq protocols:
 
-#### Custom STAR parameters
+##### Custom STAR parameters
 
 Lexogen provides an example analysis workflow [on their website](https://www.lexogen.com/quantseq-data-analysis/), which includes the _ENCODE standard options_ for the [STAR aligner](<[https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf](https://github.com/alexdobin/STAR)>). In addition, Lexogen also decreases the tolerance for mismatches and clips poly(A) tails. To apply these settings, add the following parameters when running the pipeline:
 
@@ -677,7 +766,7 @@ Lexogen provides an example analysis workflow [on their website](https://www.lex
 
 Note that many of the ENCODE standard STAR options (e.g. `--outFilterMultimapNmax 20`, `--alignIntronMax 1000000`) are already set as pipeline defaults. If you supply a parameter that duplicates a pipeline default, your value will take priority.
 
-#### Custom Salmon arguments
+##### Custom Salmon arguments
 
 [Salmon's default quantitation algorithm](https://www.nature.com/articles/nmeth.4197) takes into account transcript length.
 Because 3' tag protocols do not capture full transcripts, this feature needs to be deactivated by specifying:
@@ -686,7 +775,7 @@ Because 3' tag protocols do not capture full transcripts, this feature needs to 
 --extra_salmon_quant_args "--noLengthCorrection"
 ```
 
-#### QuantSeq analysis with UMIs
+##### QuantSeq analysis with UMIs
 
 If unique molecular identifiers were used to prepare the library, add the following arguments as well, to extract the UMIs and deduplicated alignments:
 
@@ -696,7 +785,7 @@ If unique molecular identifiers were used to prepare the library, add the follow
 --umitools_bc_pattern "^(?P<umi_1>.{6})(?P<discard_1>.{4}).*"
 ```
 
-## Reference genome options
+### Reference genome options
 
 Please refer to the [nf-core website](https://nf-co.re/usage/reference_genomes) for general usage docs and guidelines regarding reference genomes.
 
@@ -706,7 +795,7 @@ Please refer to the [nf-core website](https://nf-co.re/usage/reference_genomes) 
 When supplying reference files as discussed below, it is important to be consistent in the reference resource used (Ensembl, GENCODE, UCSC etc), since differences in conventions between these resources can make their files incompatible. For example, UCSC prefixes chromosomes with `chr`, while Ensembl does not, so a GTF file from Ensembl should not be supplied alongside a genome FASTA from UCSC. GENCODE also attaches version identifiers to gene and transcript names (e.g. `ENSG00000254647.1`) while Ensembl does not.
 :::
 
-### Explicit reference file specification (recommended)
+#### Explicit reference file specification (recommended)
 
 The minimum reference genome requirements for this pipeline are a FASTA file (genome and/ or transcriptome) and GTF file, all other files required to run the pipeline can be generated from these files. For example, the latest reference files for human can be derived from Ensembl like:
 
@@ -728,13 +817,13 @@ Notes:
 - When using `--aligner star_rsem`, the pipeline will build separate STAR and RSEM indices. STAR performs alignment with RSEM-compatible parameters, then RSEM quantifies from the resulting BAM files using `--alignments` mode.
 - If the `--skip_alignment` option is used along with `--transcript_fasta`, the pipeline can technically run without providing the genomic FASTA (`--fasta`). However, this approach is **not recommended** with `--pseudo_aligner salmon`, as any dynamically generated Salmon index will lack decoys. To ensure optimal indexing with decoys, it is **highly recommended** to include the genomic FASTA (`--fasta`) with Salmon, unless a pre-existing decoy-aware Salmon index is supplied. For more details on the benefits of decoy-aware indexing, refer to the [Salmon documentation](https://salmon.readthedocs.io/en/latest/salmon.html#preparing-transcriptome-indices-mapping-based-mode).
 
-#### Reference genome
+##### Reference genome
 
 It is recommended to provide the most complete reference genome for your species, without additional loci (haplotypes) or patches. For model organisms such as mouse or human, this is the "primary assembly", which includes the reference chromosomes and some additional scaffolds. For the human assembly GRCh38 (hg38), use the `GRCh38.primary_assembly.genome.fa.gz` file from GENCODE or the `Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz` file from Ensembl. These files cover the largest portion of the reference genome without including multiple copies of the same sequence, which would result in heavy mapping quality penalties.
 
 For most other species (e.g., fly, cow, dog), no primary assembly is published. This reflects inadequately characterized genomic variation and a lower degree of curation, meaning that there are no established alternative loci (haplotypes), and that the toplevel file is equivalent to a primary assembly. Therefore, while the toplevel assembly may be utilized for these organisms, it is nonetheless advisable to verify the absence of N-padded haplotype or patch regions first.
 
-#### Gene annotation
+##### Gene annotation
 
 Gene annotations are updated more frequently than the reference genome sequence, so you must choose an appropriate annotation version (e.g. Ensembl release). We recommend using sources with well-defined, versioned releases such as ENSEMBL or GENCODE. Generally, it is best to use the most recent release for the latest gene annotations. However, if you are combining your data with older datasets, use the annotation version previously used for consistency.
 
@@ -752,7 +841,7 @@ GFF (General Feature Format) is a tab-separated text file format for representin
 More information and links to further resources are [available from Ensembl](https://www.ensembl.org/info/website/upload/gff.html).
 :::
 
-#### Reference transcriptome
+##### Reference transcriptome
 
 In addition to the reference genome sequence and annotation, you can provide a reference transcriptome FASTA file. These files can be obtained from GENCODE or Ensembl. However, these sequences only cover the reference chromosomes and can cause inconsistencies if you are using a primary or toplevel genome assembly and annotation.
 
@@ -762,7 +851,7 @@ We recommend not providing a transcriptome FASTA file and instead allowing the p
 If you are using `--additional_fasta` to add spike-in sequences (e.g. ERCC) and need the pipeline to build a pseudo-aligner index (Salmon/Kallisto), you **must not** provide `--transcript_fasta`. The pipeline needs to generate the transcriptome itself so that it includes the spike-in sequences. This combination will cause the pipeline to exit with an error unless you also provide a pre-built index (`--salmon_index` or `--kallisto_index`) that already contains the spike-in sequences.
 :::
 
-#### Indices
+##### Indices
 
 By default, indices are generated dynamically by the workflow for tools such as STAR and Salmon. Since indexing is an expensive process in time and resources you should ensure that it is only done once, by retaining the indices generated from each batch of reference files by specifying `--save_reference`.
 
@@ -770,7 +859,7 @@ Once you have the indices from a workflow run you should save them somewhere cen
 
 Remember to note the genome and annotation versions as well as the versions of the software used for indexing, as an index created with one version may not be compatible with other versions.
 
-#### GENCODE
+##### GENCODE
 
 If you are using [GENCODE](https://www.gencodegenes.org/) reference genome files please specify the `--gencode` parameter because the format of these files is slightly different to ENSEMBL genome files:
 
@@ -779,128 +868,11 @@ If you are using [GENCODE](https://www.gencodegenes.org/) reference genome files
 
 As well as the standard annotations, GENCODE also provides "basic" annotations, which include only representative transcripts, but we do not recommend using these.
 
-#### Prokaryotic genome annotations
-
-The pipeline includes a dedicated profile for analysing bacterial and archaeal RNA-seq data:
-
-> [!NOTE]
-> This pipeline is primarily designed for eukaryotic RNA-seq. The prokaryotic profile provides basic support but does not include specialist features like operon detection or TSS mapping.
-
-```bash
-nextflow run nf-core/rnaseq \
-    --input samplesheet.csv \
-    --fasta genome.fasta \
-    --gff annotation.gff3 \
-    --outdir results \
-    -profile prokaryotic,docker
-```
-
-##### Input requirements
-
-| Input        | Parameter          | Requirements                                                                                                                                        |
-| ------------ | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Samplesheet  | `--input`          | Standard CSV format (see [Samplesheet input](#samplesheet-input))                                                                                   |
-| Genome FASTA | `--fasta`          | Genomic sequence file (`.fasta`, `.fa`, `.fna`, optionally gzipped)                                                                                 |
-| Annotation   | `--gff` or `--gtf` | Transcript-like features (CDS, tRNA, rRNA, tmRNA, ncRNA, etc.) with `gene_id` attributes. GFF3 format (`.gff3`, `.gff`) is typical for prokaryotes. |
-
-**Key points:**
-
-- **Use GFF3 format**: Prokaryotic annotations are typically distributed as GFF3 (not GTF). Provide GFF3 files via `--gff` and GTF files via `--gtf`.
-- **Transcripts are extracted from all transcript-like features**: GFFREAD will extract transcript sequences from CDS, tRNA, rRNA, tmRNA, ncRNA and other feature types present in the annotation, so non-coding RNAs are quantified alongside mRNAs.
-- **CDS used for featureCounts QC**: `featurecounts_feature_type` is set to `CDS`, so biotype/counting QC metrics are based on coding sequences. Your annotation should contain CDS features for these QC steps to be meaningful.
-- **Matching contig names**: Chromosome/contig names in your FASTA must exactly match those in your GFF/GTF (e.g., if your FASTA has `>NC_003197.2`, your GFF must use `NC_003197.2` in column 1).
-- **No transcript FASTA needed**: The pipeline generates the transcript FASTA automatically using GFFREAD.
-
-The `-profile prokaryotic` configures the pipeline with settings optimized for prokaryotic data:
-
-- **Bowtie2 alignment**: Uses Bowtie2 instead of STAR as the default aligner. Prokaryotic genomes lack introns, so splice-aware aligners are unnecessary.
-- **GFFREAD transcript extraction**: Uses GFFREAD instead of RSEM to generate transcript sequences. Prokaryotic annotations typically use CDS features rather than exon features, and RSEM requires exon features.
-- **CDS-based counting**: Sets `featurecounts_feature_type` to `CDS` for QC metrics.
-- **Skips eukaryote-specific QC**: Disables RSeQC and dupRadar, which assume eukaryotic gene structures.
-
-You can override the aligner while keeping other prokaryotic settings:
-
-```bash
-# Use STAR instead of Bowtie2 with prokaryotic settings
-nextflow run nf-core/rnaseq \
-    --input samplesheet.csv \
-    --fasta genome.fasta \
-    --gff annotation.gff3 \
-    --outdir results \
-    --aligner star_salmon \
-    -profile prokaryotic,docker
-```
-
-When using STAR with `-profile prokaryotic`, the pipeline automatically configures STAR to use CDS features instead of exons for both index building and alignment. STAR's `--alignMatesGapMax` is left at its default in this mode, which permits a much larger gap between paired-end mates than a bacterial genome calls for. Bowtie2 doesn't have this problem, since its `--maxins` default (500 bp) already bounds the fragment size sensibly. If you opt into STAR for prokaryotic data, consider constraining the mate gap to match your library's insert size:
-
-```bash
---extra_star_align_args '--alignMatesGapMax <MaxInsertSize-2*ReadLength>'
-```
-
-##### Annotation sources
-
-For prokaryotic genomes, we recommend using annotations from [Ensembl Bacteria](https://bacteria.ensembl.org/) when available, as these follow consistent formatting conventions. NCBI/RefSeq annotations can also work but may require additional attention:
-
-- **Contig name matching**: Ensure chromosome/contig names in your FASTA match those in your GTF/GFF. This is a common source of errors when mixing files from different sources.
-- **Empty transcript IDs**: Some bacterial GTFs from RefSeq contain gene entries with empty `transcript_id` fields, which can cause Salmon errors. If you encounter issues, check your annotation file and consider filtering problematic entries.
-
-##### Using GFFREAD independently
-
-The `--gffread_transcript_fasta` parameter can also be used independently of `-profile prokaryotic` for any situation where RSEM fails to extract transcripts correctly (e.g., non-standard annotation formats):
-
-```bash
-nextflow run nf-core/rnaseq \
-    --input samplesheet.csv \
-    --fasta genome.fasta \
-    --gtf annotation.gtf \
-    --gffread_transcript_fasta \
-    --outdir results \
-    -profile docker
-```
-
-##### Manual configuration (advanced)
-
-If you prefer not to use the profile, you can manually configure the pipeline for prokaryotic data. The following parameters are set by `-profile prokaryotic`:
-
-| Parameter                      | Value            | Purpose                                     |
-| ------------------------------ | ---------------- | ------------------------------------------- |
-| `--aligner`                    | `bowtie2_salmon` | Splice-unaware alignment                    |
-| `--gffread_transcript_fasta`   | `true`           | Handle CDS-only annotations                 |
-| `--featurecounts_feature_type` | `CDS`            | QC counting on CDS features                 |
-| `--skip_rseqc`                 | `true`           | Skip eukaryote-specific QC                  |
-| `--skip_dupradar`              | `true`           | Skip eukaryote-specific QC                  |
-| `--skip_qualimap`              | `true`           | Skip eukaryote-specific QC                  |
-| `--skip_bigwig`                | `true`           | Inappropriate for transcriptomic alignments |
-
-Additionally, you may want to set:
-
-- `--skip_biotype_qc` - if biotype information is not present or not of interest
-- `--skip_deseq2_qc` - if you have fewer than 3 samples per condition
-
-Please get in touch with us on the #rnaseq channel in the [nf-core Slack workspace](https://nf-co.re/join) if you are having problems or need any advice.
-
-#### Large chromosomes (plant genomes)
-
-Genomes with very large chromosomes (>500 Mb), such as plant genomes, may encounter failures in the RSeQC `inner_distance` module due to a known limitation in the underlying bx-python library. The bx-python BitSet implementation has a maximum capacity of approximately 537 million bases, which can be exceeded by chromosomes in organisms like wheat, barley, and other plants.
-
-If you encounter an error message similar to `IndexError: [coordinate] is larger than the size of this BitSet (536870912)`, you can work around this by excluding the `inner_distance` module from RSeQC analysis:
-
-```bash
---rseqc_modules 'bam_stat,infer_experiment,junction_annotation,junction_saturation,read_distribution,read_duplication'
-```
-
-This removes `inner_distance` from the default list of RSeQC modules while retaining all other quality control metrics. Note that the inner_distance metric is only relevant for paired-end data and provides information about fragment size distribution.
-
-For more information, see the upstream issues:
-
-- [nf-core/rnaseq#608](https://github.com/nf-core/rnaseq/issues/608)
-- [bxlab/bx-python#67](https://github.com/bxlab/bx-python/issues/67)
-
-### Reference catalogues via `--genome`
+#### Reference catalogues via `--genome`
 
 `--genome <key>` selects a bundle of reference paths from the `params.genomes` map and uses them in place of supplying `--fasta`/`--gtf`/etc. individually. The map is a generic catalogue mechanism: the pipeline ships the AWS iGenomes catalogue by default, but you can also author your own. iGenomes is the legacy use case; a user-maintained catalogue is the recommended way to get `--genome` ergonomics on modern reference data.
 
-#### iGenomes (not recommended)
+##### iGenomes (not recommended)
 
 The pipeline ships the AWS iGenomes catalogue as the default `params.genomes` content. With nothing else configured, `--genome GRCh37` (or any other iGenomes key) resolves to entries from this default catalogue, with paths pointing at AWS iGenomes (or the location specified by `--igenomes_base` if you've mirrored the catalogue locally). The bundled iGenomes STAR indices were built with an older STAR; the pipeline transparently adapts them so alignment runs with the modern STAR build the pipeline ships, no extra flags required.
 
@@ -913,7 +885,7 @@ The bundled iGenomes catalogue is provided for legacy compatibility but is **not
 
 For new analyses, supply `--fasta`/`--gtf` directly (see [Explicit reference file specification](#explicit-reference-file-specification-recommended) above), or define your own catalogue using the same `params.genomes` shape (see below). A user-supplied catalogue can use whatever keys you want, including iGenomes-style names like `GRCh37` to shadow the default entries with current reference data.
 
-#### Custom catalogues
+##### Custom catalogues
 
 The `params.genomes` map is not iGenomes-specific. If you re-run the pipeline against a stable reference set, defining your own catalogue avoids the iGenomes downsides (stale annotations, version-locked STAR indices) while keeping the convenience of a single `--genome <key>` flag. Author a config file using the same map shape:
 
@@ -938,11 +910,11 @@ The map keys are the bare names used internally (`star`, `salmon`, `bed12`, `bow
 
 Set `star_legacy = true` on an entry **only** if its `star` index was built with STAR 2.6.x (for example, an internal mirror of AWS iGenomes content). For indices built with modern STAR, leave the flag absent. The pipeline takes care of adapting flagged indices automatically; the flag has no effect if the user has overridden `--star_index`.
 
-### GTF filtering
+#### GTF filtering
 
 By default, the input GTF file will be filtered to ensure that sequence names correspond to those in the genome fasta file (where supplied), and to remove rows with empty transcript identifiers. Filtering can be bypassed completely where you are confident it is not necessary, using the `--skip_gtf_filter` parameter. If you just want to skip the 'transcript_id' checking component of the GTF filtering script used in the pipeline this can be disabled specifically using the `--skip_gtf_transcript_filter` parameter.
 
-## Contamination screening options
+### Contamination screening options
 
 The pipeline provides the option to scan reads for contamination from other species using either [Sylph](https://sylph-docs.github.io/) or [Kraken2](https://ccb.jhu.edu/software/kraken2/), with the possibility of applying corrections from [Bracken](https://ccb.jhu.edu/software/bracken/). The `--contaminant_screening_input` parameter controls which reads are screened:
 
@@ -1021,6 +993,49 @@ You can also supply a run name to resume a specific run: `-resume [run-name]`. U
 ### `-c`
 
 Specify the path to a specific config file (this is a core Nextflow command). See the [nf-core website documentation](https://nf-co.re/usage/configuration) for more information.
+
+## Workflow execution reference
+
+### Running on Linux ARM architectures
+
+:::warning
+Please note that the ARM profile is experimental. However, because testing is presently conducted manually, we cannot guarantee its reliability.
+:::
+
+The pipeline can be executed in an ARM compatible mode by specifying the ARM profile, for example:
+
+```bash
+nextflow run \
+    nf-core/rnaseq \
+    --input <SAMPLESHEET> \
+    --outdir <OUTDIR> \
+    --gtf <GTF> \
+    --fasta <GENOME FASTA> \
+    -profile docker,arm64
+```
+
+This will use ARM-compatible containers, and apply a small number of overrides to Conda definitions to support ARM operations.
+
+### Updating the pipeline
+
+When you run the above command, Nextflow automatically pulls the pipeline code from GitHub and stores it as a cached version. When running the pipeline after this, it will always use the cached version if available - even if the pipeline has been updated since. To make sure that you're running the latest version of the pipeline, make sure that you regularly update the cached version of the pipeline:
+
+```bash
+nextflow pull nf-core/rnaseq
+```
+
+### Reproducibility
+
+It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
+
+First, go to the [nf-core/rnaseq releases page](https://github.com/nf-core/rnaseq/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
+
+This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
+
+To further assist in reproducibility, you can use share and reuse [parameter files](#running-the-pipeline) to repeat pipeline runs with the same settings without having to write out a command with every single parameter.
+
+> [!TIP]
+> If you wish to share such profile (such as upload as supplementary material for academic publications), make sure to NOT include cluster specific paths to files, nor institutional specific profiles.
 
 ## Custom configuration
 

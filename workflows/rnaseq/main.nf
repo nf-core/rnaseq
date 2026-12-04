@@ -403,10 +403,16 @@ workflow RNASEQ {
         ch_transcriptome_bam = BAM_DEDUP_UMI.out.transcriptome_bam
         ch_genome_bam_index  = BAM_DEDUP_UMI.out.index
 
-        ch_multiqc_files = ch_multiqc_files
-            .mix(BAM_DEDUP_UMI.out.multiqc_files)
-        ch_bam_dedup_umi_bundle = BAM_DEDUP_UMI.out.per_sample_mqc_bundle
-            .map { meta, files -> [meta.id, files] }
+        // MultiQC normalizes both sets of alignment reports to the same sample IDs.
+        def rustqc_owns_bam_qc = params.use_rustqc && !params.skip_qc
+        def umi_multiqc_files = rustqc_owns_bam_qc
+            ? BAM_DEDUP_UMI.out.genomic_dedup_log.transpose()
+            : BAM_DEDUP_UMI.out.multiqc_files
+        def umi_multiqc_bundle = rustqc_owns_bam_qc
+            ? BAM_DEDUP_UMI.out.genomic_dedup_log
+            : BAM_DEDUP_UMI.out.per_sample_mqc_bundle
+        ch_multiqc_files = ch_multiqc_files.mix(umi_multiqc_files)
+        ch_bam_dedup_umi_bundle = umi_multiqc_bundle.map { meta, files -> [meta.id, files] }
         ch_mqc_per_sample_bundle = ch_mqc_per_sample_bundle
             .join(ch_bam_dedup_umi_bundle, remainder: true)
     }

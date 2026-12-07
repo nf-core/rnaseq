@@ -287,13 +287,15 @@ workflow RNASEQ {
         ch_mqc_per_sample_bundle         = ch_mqc_per_sample_bundle
             .join(ch_star_log.map { meta, f -> [meta.id, f] }, remainder: true)
 
-        if (!params.with_umi && (params.skip_markduplicates || params.use_parabricks_star)) {
+        def rustqc_runs = params.use_rustqc && !params.skip_qc
+        if (!params.with_umi && !rustqc_runs && (params.skip_markduplicates || params.use_parabricks_star)) {
             // The deduplicated stats should take priority for MultiQC, but use
             // them straight out of the aligner otherwise. If mark duplicates
             // will run, those stats will be added later instead to avoid
             // duplicate flagstat files in MultiQC.
             // When Parabricks handles markduplicates internally, Picard is
             // skipped, so we also need to add alignment stats here.
+            // RustQC reports samtools stats for the same BAM when it runs.
 
             ch_multiqc_files = ch_multiqc_files
                 .mix(ALIGN_STAR.out.stats)

@@ -136,6 +136,11 @@ workflow RNASEQ {
     ch_mqc_per_sample_bundle = channel.empty()
     def collapseAgg = { row -> [row[0].id, row.drop(1).findAll { e -> e != null }.collectMany { e -> (e instanceof List) ? e : [e] }] }
 
+    // RustQC's samtools stats/flagstat/idxstats clean to the same MultiQC
+    // sample names as the aligner, MarkDuplicates and UMI dedup ones, so
+    // only RustQC's may reach MultiQC when it runs.
+    def rustqc_runs = params.use_rustqc && !params.skip_qc
+
     //
     // Create channel from input file provided through params.input
     //
@@ -287,7 +292,7 @@ workflow RNASEQ {
         ch_mqc_per_sample_bundle         = ch_mqc_per_sample_bundle
             .join(ch_star_log.map { meta, f -> [meta.id, f] }, remainder: true)
 
-        if (!params.with_umi && (params.skip_markduplicates || params.use_parabricks_star)) {
+        if (!params.with_umi && !rustqc_runs && (params.skip_markduplicates || params.use_parabricks_star)) {
             // The deduplicated stats should take priority for MultiQC, but use
             // them straight out of the aligner otherwise. If mark duplicates
             // will run, those stats will be added later instead to avoid
@@ -403,12 +408,10 @@ workflow RNASEQ {
         ch_transcriptome_bam = BAM_DEDUP_UMI.out.transcriptome_bam
         ch_genome_bam_index  = BAM_DEDUP_UMI.out.index
 
-        // MultiQC normalizes both sets of alignment reports to the same sample IDs.
-        def rustqc_owns_bam_qc = params.use_rustqc && !params.skip_qc
-        def umi_multiqc_files = rustqc_owns_bam_qc
+        def umi_multiqc_files = rustqc_runs
             ? BAM_DEDUP_UMI.out.genomic_dedup_log.transpose()
             : BAM_DEDUP_UMI.out.multiqc_files
-        def umi_multiqc_bundle = rustqc_owns_bam_qc
+        def umi_multiqc_bundle = rustqc_runs
             ? BAM_DEDUP_UMI.out.genomic_dedup_log
             : BAM_DEDUP_UMI.out.per_sample_mqc_bundle
         ch_multiqc_files = ch_multiqc_files.mix(umi_multiqc_files)
@@ -547,12 +550,17 @@ workflow RNASEQ {
         )
         ch_genome_bam       = BAM_MARKDUPLICATES_PICARD.out.bam
         ch_genome_bam_index = BAM_MARKDUPLICATES_PICARD.out.index
-        ch_multiqc_files = ch_multiqc_files.mix(BAM_MARKDUPLICATES_PICARD.out.stats)
-        ch_multiqc_files = ch_multiqc_files.mix(BAM_MARKDUPLICATES_PICARD.out.flagstat)
-        ch_multiqc_files = ch_multiqc_files.mix(BAM_MARKDUPLICATES_PICARD.out.idxstats)
-        ch_multiqc_files = ch_multiqc_files.mix(BAM_MARKDUPLICATES_PICARD.out.metrics)
-        ch_markdup_bundle = BAM_MARKDUPLICATES_PICARD.out.per_sample_mqc_bundle
-            .map { meta, files -> [meta.id, files] }
+        def markdup_multiqc_files = rustqc_runs
+            ? BAM_MARKDUPLICATES_PICARD.out.metrics
+            : BAM_MARKDUPLICATES_PICARD.out.metrics
+                .mix(BAM_MARKDUPLICATES_PICARD.out.stats)
+                .mix(BAM_MARKDUPLICATES_PICARD.out.flagstat)
+                .mix(BAM_MARKDUPLICATES_PICARD.out.idxstats)
+        def markdup_multiqc_bundle = rustqc_runs
+            ? BAM_MARKDUPLICATES_PICARD.out.metrics
+            : BAM_MARKDUPLICATES_PICARD.out.per_sample_mqc_bundle
+        ch_multiqc_files = ch_multiqc_files.mix(markdup_multiqc_files)
+        ch_markdup_bundle = markdup_multiqc_bundle.map { meta, files -> [meta.id, files] }
         ch_mqc_per_sample_bundle = ch_mqc_per_sample_bundle
             .join(ch_markdup_bundle, remainder: true)
     }
@@ -587,7 +595,7 @@ workflow RNASEQ {
     ch_inferexperiment_txt = channel.empty()
 
     if (!params.skip_qc) {
-        if (params.use_rustqc) {
+        if (rustqc_runs) {
             //
             // MODULE: RustQC - single-pass replacement for multiple QC tools
             //

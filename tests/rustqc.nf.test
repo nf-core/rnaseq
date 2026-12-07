@@ -15,12 +15,23 @@ nextflow_pipeline {
         }
 
         then {
+            def sampleIds = ['RAP1_IAA_30M_REP1', 'RAP1_UNINDUCED_REP1', 'RAP1_UNINDUCED_REP2', 'WT_REP1', 'WT_REP2']
+            def metrics = ['flagstat', 'stats', 'idxstats']
+            def alignmentSources = new File("$outputDir/multiqc/star_salmon/multiqc_report_data/multiqc_sources.txt")
+                .readLines().drop(1).collect { it.split('\t', 4) }
+                .findAll { it[0] == 'Samtools' && it[1] in metrics }
+                .collect { row -> [row[1], row[2], new File(row[3]).name] }
+            def expectedSources = sampleIds.collectMany { sample ->
+                metrics.collect { metric -> [metric, sample, sample + '.' + metric] }
+            }
+
             // stable_name: All files + folders in ${params.outdir}/ with a stable name
             def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
             // stable_path: All files in ${params.outdir}/ with stable content
             def stable_path = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore_rustqc')
             assertAll(
                 { assert workflow.success},
+                { assert alignmentSources.size() == expectedSources.size() && alignmentSources.toSet() == expectedSources.toSet() },
                 { assert snapshot(
                     // Number of successful tasks
                     workflow.trace.succeeded().size(),

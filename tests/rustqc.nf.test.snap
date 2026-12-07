@@ -84,7 +84,7 @@
     },
     "Params: use_rustqc --with_umi": {
         "content": [
-            84,
+            99,
             {
                 "CAT_FASTQ": {
                     "cat": "9.5"
@@ -603,18 +603,33 @@
                 "hisat2/samtools_stats/RAP1_IAA_30M_REP1.sorted.bam.flagstat",
                 "hisat2/samtools_stats/RAP1_IAA_30M_REP1.sorted.bam.idxstats",
                 "hisat2/samtools_stats/RAP1_IAA_30M_REP1.sorted.bam.stats",
+                "hisat2/samtools_stats/RAP1_IAA_30M_REP1.umi_dedup.sorted.bam.flagstat",
+                "hisat2/samtools_stats/RAP1_IAA_30M_REP1.umi_dedup.sorted.bam.idxstats",
+                "hisat2/samtools_stats/RAP1_IAA_30M_REP1.umi_dedup.sorted.bam.stats",
                 "hisat2/samtools_stats/RAP1_UNINDUCED_REP1.sorted.bam.flagstat",
                 "hisat2/samtools_stats/RAP1_UNINDUCED_REP1.sorted.bam.idxstats",
                 "hisat2/samtools_stats/RAP1_UNINDUCED_REP1.sorted.bam.stats",
+                "hisat2/samtools_stats/RAP1_UNINDUCED_REP1.umi_dedup.sorted.bam.flagstat",
+                "hisat2/samtools_stats/RAP1_UNINDUCED_REP1.umi_dedup.sorted.bam.idxstats",
+                "hisat2/samtools_stats/RAP1_UNINDUCED_REP1.umi_dedup.sorted.bam.stats",
                 "hisat2/samtools_stats/RAP1_UNINDUCED_REP2.sorted.bam.flagstat",
                 "hisat2/samtools_stats/RAP1_UNINDUCED_REP2.sorted.bam.idxstats",
                 "hisat2/samtools_stats/RAP1_UNINDUCED_REP2.sorted.bam.stats",
+                "hisat2/samtools_stats/RAP1_UNINDUCED_REP2.umi_dedup.sorted.bam.flagstat",
+                "hisat2/samtools_stats/RAP1_UNINDUCED_REP2.umi_dedup.sorted.bam.idxstats",
+                "hisat2/samtools_stats/RAP1_UNINDUCED_REP2.umi_dedup.sorted.bam.stats",
                 "hisat2/samtools_stats/WT_REP1.sorted.bam.flagstat",
                 "hisat2/samtools_stats/WT_REP1.sorted.bam.idxstats",
                 "hisat2/samtools_stats/WT_REP1.sorted.bam.stats",
+                "hisat2/samtools_stats/WT_REP1.umi_dedup.sorted.bam.flagstat",
+                "hisat2/samtools_stats/WT_REP1.umi_dedup.sorted.bam.idxstats",
+                "hisat2/samtools_stats/WT_REP1.umi_dedup.sorted.bam.stats",
                 "hisat2/samtools_stats/WT_REP2.sorted.bam.flagstat",
                 "hisat2/samtools_stats/WT_REP2.sorted.bam.idxstats",
                 "hisat2/samtools_stats/WT_REP2.sorted.bam.stats",
+                "hisat2/samtools_stats/WT_REP2.umi_dedup.sorted.bam.flagstat",
+                "hisat2/samtools_stats/WT_REP2.umi_dedup.sorted.bam.idxstats",
+                "hisat2/samtools_stats/WT_REP2.umi_dedup.sorted.bam.stats",
                 "hisat2/umicollapse",
                 "hisat2/umicollapse/genomic_dedup_log",
                 "hisat2/umicollapse/genomic_dedup_log/RAP1_IAA_30M_REP1.umi_dedup.sorted_UMICollapse.log",
@@ -1039,7 +1054,7 @@
                 "umitools_extract_regex_barplot.txt:md5,f94f8393b1dcff652edd7b34dac7c596"
             ]
         ],
-        "timestamp": "2026-12-07T14:47:32.959232019",
+        "timestamp": "2026-11-09T17:33:19.020812441",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
@@ -1047,7 +1062,7 @@
     },
     "Params: use_rustqc": {
         "content": [
-            159,
+            174,
             {
                 "BBMAP_BBSPLIT": {
                     "bbmap": "39.18"
@@ -2261,18 +2276,33 @@
                 "star_salmon/salmon.merged.tx2gene.tsv",
                 "star_salmon/salmon.merged.tx2gene_augmented.tsv",
                 "star_salmon/samtools_stats",
+                "star_salmon/samtools_stats/RAP1_IAA_30M_REP1.markdup.sorted.bam.flagstat",
+                "star_salmon/samtools_stats/RAP1_IAA_30M_REP1.markdup.sorted.bam.idxstats",
+                "star_salmon/samtools_stats/RAP1_IAA_30M_REP1.markdup.sorted.bam.stats",
                 "star_salmon/samtools_stats/RAP1_IAA_30M_REP1.sorted.bam.flagstat",
                 "star_salmon/samtools_stats/RAP1_IAA_30M_REP1.sorted.bam.idxstats",
                 "star_salmon/samtools_stats/RAP1_IAA_30M_REP1.sorted.bam.stats",
+                "star_salmon/samtools_stats/RAP1_UNINDUCED_REP1.markdup.sorted.bam.flagstat",
+                "star_salmon/samtools_stats/RAP1_UNINDUCED_REP1.markdup.sorted.bam.idxstats",
+                "star_salmon/samtools_stats/RAP1_UNINDUCED_REP1.markdup.sorted.bam.stats",
                 "star_salmon/samtools_stats/RAP1_UNINDUCED_REP1.sorted.bam.flagstat",
                 "star_salmon/samtools_stats/RAP1_UNINDUCED_REP1.sorted.bam.idxstats",
                 "star_salmon/samtools_stats/RAP1_UNINDUCED_REP1.sorted.bam.stats",
+                "star_salmon/samtools_stats/RAP1_UNINDUCED_REP2.markdup.sorted.bam.flagstat",
+                "star_salmon/samtools_stats/RAP1_UNINDUCED_REP2.markdup.sorted.bam.idxstats",
+                "star_salmon/samtools_stats/RAP1_UNINDUCED_REP2.markdup.sorted.bam.stats",
                 "star_salmon/samtools_stats/RAP1_UNINDUCED_REP2.sorted.bam.flagstat",
                 "star_salmon/samtools_stats/RAP1_UNINDUCED_REP2.sorted.bam.idxstats",
                 "star_salmon/samtools_stats/RAP1_UNINDUCED_REP2.sorted.bam.stats",
+                "star_salmon/samtools_stats/WT_REP1.markdup.sorted.bam.flagstat",
+                "star_salmon/samtools_stats/WT_REP1.markdup.sorted.bam.idxstats",
+                "star_salmon/samtools_stats/WT_REP1.markdup.sorted.bam.stats",
                 "star_salmon/samtools_stats/WT_REP1.sorted.bam.flagstat",
                 "star_salmon/samtools_stats/WT_REP1.sorted.bam.idxstats",
                 "star_salmon/samtools_stats/WT_REP1.sorted.bam.stats",
+                "star_salmon/samtools_stats/WT_REP2.markdup.sorted.bam.flagstat",
+                "star_salmon/samtools_stats/WT_REP2.markdup.sorted.bam.idxstats",
+                "star_salmon/samtools_stats/WT_REP2.markdup.sorted.bam.stats",
                 "star_salmon/samtools_stats/WT_REP2.sorted.bam.flagstat",
                 "star_salmon/samtools_stats/WT_REP2.sorted.bam.idxstats",
                 "star_salmon/samtools_stats/WT_REP2.sorted.bam.stats",
@@ -2496,7 +2526,7 @@
                 "i_data.ctab:md5,041edee3193df311f621c09f4991892b"
             ]
         ],
-        "timestamp": "2026-11-09T17:30:45.779466021",
+        "timestamp": "2026-12-07T16:07:11.526400791",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

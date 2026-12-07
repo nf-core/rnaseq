@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PR #2009](https://github.com/nf-core/rnaseq/pull/2009) - Let Trim Galore write the raw FastQC reports itself on 12 cpus, keeping the separate FastQC process for `--skip_trimming` and UMI extraction
 - [PR #2012](https://github.com/nf-core/rnaseq/pull/2012) - Switch to larger GPU runners for CI to avoid OOM errors
 - [PR #2015](https://github.com/nf-core/rnaseq/pull/2015) - Request 8 GB and 2 cpus for FastQC tasks instead of process_low's 12 GB
-- [PR #2018](https://github.com/nf-core/rnaseq/pull/2018) - Send only RustQC's samtools stats to MultiQC when RustQC runs, so UMI and Parabricks runs no longer report two samtools sources per sample, and keep the MarkDuplicates and UMI dedup samtools stats under `--use_rustqc --skip_qc` (reported in [#2013](https://github.com/nf-core/rnaseq/pull/2013) by [@NicoDeVeaux](https://github.com/NicoDeVeaux))
+- [PR #2018](https://github.com/nf-core/rnaseq/pull/2018) - Send only RustQC's samtools stats to MultiQC when RustQC runs, so UMI and Parabricks runs no longer report two samtools sources per sample, and keep the MarkDuplicates samtools stats under `--use_rustqc --skip_qc` (reported in [#2013](https://github.com/nf-core/rnaseq/pull/2013) by [@NicoDeVeaux](https://github.com/NicoDeVeaux))
 
 ### Software dependencies
 

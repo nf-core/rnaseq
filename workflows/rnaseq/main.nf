@@ -136,6 +136,11 @@ workflow RNASEQ {
     ch_mqc_per_sample_bundle = channel.empty()
     def collapseAgg = { row -> [row[0].id, row.drop(1).findAll { e -> e != null }.collectMany { e -> (e instanceof List) ? e : [e] }] }
 
+    // Samtools stats/flagstat/idxstats of the final genome BAM. Each BAM-producing
+    // step overwrites it, and it reaches MultiQC once, so a sample is never
+    // reported from two stages that clean to the same name.
+    ch_genome_bam_stats = channel.empty()
+
     //
     // Create channel from input file provided through params.input
     //
@@ -287,25 +292,9 @@ workflow RNASEQ {
         ch_mqc_per_sample_bundle         = ch_mqc_per_sample_bundle
             .join(ch_star_log.map { meta, f -> [meta.id, f] }, remainder: true)
 
-        if (!params.with_umi && (params.skip_markduplicates || params.use_parabricks_star)) {
-            // The deduplicated stats should take priority for MultiQC, but use
-            // them straight out of the aligner otherwise. If mark duplicates
-            // will run, those stats will be added later instead to avoid
-            // duplicate flagstat files in MultiQC.
-            // When Parabricks handles markduplicates internally, Picard is
-            // skipped, so we also need to add alignment stats here.
-
-            ch_multiqc_files = ch_multiqc_files
-                .mix(ALIGN_STAR.out.stats)
-                .mix(ALIGN_STAR.out.flagstat)
-                .mix(ALIGN_STAR.out.idxstats)
-            ch_star_stats_bundle = ALIGN_STAR.out.stats
-                .join(ALIGN_STAR.out.flagstat)
-                .join(ALIGN_STAR.out.idxstats)
-                .map(collapseAgg)
-            ch_mqc_per_sample_bundle = ch_mqc_per_sample_bundle
-                .join(ch_star_stats_bundle, remainder: true)
-        }
+        ch_genome_bam_stats = ALIGN_STAR.out.stats
+            .join(ALIGN_STAR.out.flagstat)
+            .join(ALIGN_STAR.out.idxstats)
     }
 
     //
@@ -332,18 +321,9 @@ workflow RNASEQ {
         ch_mqc_per_sample_bundle         = ch_mqc_per_sample_bundle
             .join(ch_bowtie2_log.map { meta, f -> [meta.id, f] }, remainder: true)
 
-        if (!params.with_umi && params.skip_markduplicates) {
-            ch_multiqc_files = ch_multiqc_files
-                .mix(ALIGN_BOWTIE2.out.stats)
-                .mix(ALIGN_BOWTIE2.out.flagstat)
-                .mix(ALIGN_BOWTIE2.out.idxstats)
-            ch_bowtie2_stats_bundle = ALIGN_BOWTIE2.out.stats
-                .join(ALIGN_BOWTIE2.out.flagstat)
-                .join(ALIGN_BOWTIE2.out.idxstats)
-                .map(collapseAgg)
-            ch_mqc_per_sample_bundle = ch_mqc_per_sample_bundle
-                .join(ch_bowtie2_stats_bundle, remainder: true)
-        }
+        ch_genome_bam_stats = ALIGN_BOWTIE2.out.stats
+            .join(ALIGN_BOWTIE2.out.flagstat)
+            .join(ALIGN_BOWTIE2.out.idxstats)
     }
 
     //
@@ -366,22 +346,9 @@ workflow RNASEQ {
         ch_mqc_per_sample_bundle = ch_mqc_per_sample_bundle
             .join(FASTQ_ALIGN_HISAT2.out.summary.map { meta, f -> [meta.id, f] }, remainder: true)
 
-        if (!params.with_umi && params.skip_markduplicates) {
-            // The deduplicated stats should take priority for MultiQC, but use
-            // them straight out of the aligner otherwise. If mark duplicates
-            // will run, those stats will be added later instead to avoid
-            // duplicate flagstat files in MultiQC.
-            ch_multiqc_files = ch_multiqc_files
-                .mix(FASTQ_ALIGN_HISAT2.out.stats)
-                .mix(FASTQ_ALIGN_HISAT2.out.flagstat)
-                .mix(FASTQ_ALIGN_HISAT2.out.idxstats)
-            ch_hisat2_stats_bundle = FASTQ_ALIGN_HISAT2.out.stats
-                .join(FASTQ_ALIGN_HISAT2.out.flagstat)
-                .join(FASTQ_ALIGN_HISAT2.out.idxstats)
-                .map(collapseAgg)
-            ch_mqc_per_sample_bundle = ch_mqc_per_sample_bundle
-                .join(ch_hisat2_stats_bundle, remainder: true)
-        }
+        ch_genome_bam_stats = FASTQ_ALIGN_HISAT2.out.stats
+            .join(FASTQ_ALIGN_HISAT2.out.flagstat)
+            .join(FASTQ_ALIGN_HISAT2.out.idxstats)
     }
 
     //
@@ -403,12 +370,13 @@ workflow RNASEQ {
         ch_transcriptome_bam = BAM_DEDUP_UMI.out.transcriptome_bam
         ch_genome_bam_index  = BAM_DEDUP_UMI.out.index
 
-        ch_multiqc_files = ch_multiqc_files
-            .mix(BAM_DEDUP_UMI.out.multiqc_files)
-        ch_bam_dedup_umi_bundle = BAM_DEDUP_UMI.out.per_sample_mqc_bundle
-            .map { meta, files -> [meta.id, files] }
+        ch_genome_bam_stats  = BAM_DEDUP_UMI.out.genome_stats
+            .join(BAM_DEDUP_UMI.out.genome_flagstat)
+            .join(BAM_DEDUP_UMI.out.genome_idxstats)
+
+        ch_multiqc_files = ch_multiqc_files.mix(BAM_DEDUP_UMI.out.genomic_dedup_log.transpose())
         ch_mqc_per_sample_bundle = ch_mqc_per_sample_bundle
-            .join(ch_bam_dedup_umi_bundle, remainder: true)
+            .join(BAM_DEDUP_UMI.out.genomic_dedup_log.map(collapseAgg), remainder: true)
     }
 
     // Decide pass/fail on --min_mapped_reads once per sample, ahead of quantification.
@@ -541,15 +509,20 @@ workflow RNASEQ {
         )
         ch_genome_bam       = BAM_MARKDUPLICATES_PICARD.out.bam
         ch_genome_bam_index = BAM_MARKDUPLICATES_PICARD.out.index
-        ch_multiqc_files = ch_multiqc_files.mix(BAM_MARKDUPLICATES_PICARD.out.stats)
-        ch_multiqc_files = ch_multiqc_files.mix(BAM_MARKDUPLICATES_PICARD.out.flagstat)
-        ch_multiqc_files = ch_multiqc_files.mix(BAM_MARKDUPLICATES_PICARD.out.idxstats)
+        ch_genome_bam_stats = BAM_MARKDUPLICATES_PICARD.out.stats
+            .join(BAM_MARKDUPLICATES_PICARD.out.flagstat)
+            .join(BAM_MARKDUPLICATES_PICARD.out.idxstats)
+
         ch_multiqc_files = ch_multiqc_files.mix(BAM_MARKDUPLICATES_PICARD.out.metrics)
-        ch_markdup_bundle = BAM_MARKDUPLICATES_PICARD.out.per_sample_mqc_bundle
-            .map { meta, files -> [meta.id, files] }
         ch_mqc_per_sample_bundle = ch_mqc_per_sample_bundle
-            .join(ch_markdup_bundle, remainder: true)
+            .join(BAM_MARKDUPLICATES_PICARD.out.metrics.map(collapseAgg), remainder: true)
     }
+
+    ch_multiqc_files = ch_multiqc_files.mix(
+        ch_genome_bam_stats.flatMap { meta, stats, flagstat, idxstats -> [[meta, stats], [meta, flagstat], [meta, idxstats]] }
+    )
+    ch_mqc_per_sample_bundle = ch_mqc_per_sample_bundle
+        .join(ch_genome_bam_stats.map(collapseAgg), remainder: true)
 
     //
     // MODULE: StringTie assembly and quantification
@@ -602,7 +575,6 @@ workflow RNASEQ {
             ch_rustqc_dupradar = RUSTQC.out.dupradar.map(mqcFilter)
             ch_rustqc_feature  = RUSTQC.out.featurecounts.map(mqcFilter)
             ch_rustqc_preseq   = RUSTQC.out.preseq.map(mqcFilter)
-            ch_rustqc_samtools = RUSTQC.out.samtools.map(mqcFilter)
             ch_rustqc_rseqc    = RUSTQC.out.rseqc.map(mqcFilter)
             ch_rustqc_qualimap = RUSTQC.out.qualimap.map(mqcFilter)
 
@@ -610,7 +582,6 @@ workflow RNASEQ {
                 ch_rustqc_dupradar
                     .mix(ch_rustqc_feature)
                     .mix(ch_rustqc_preseq)
-                    .mix(ch_rustqc_samtools)
                     .mix(ch_rustqc_rseqc)
                     .mix(ch_rustqc_qualimap)
                     .flatMap { meta, files -> files.collect { f -> [meta, f] } }
@@ -619,7 +590,6 @@ workflow RNASEQ {
             ch_rustqc_bundle = ch_rustqc_dupradar
                 .join(ch_rustqc_feature,  remainder: true)
                 .join(ch_rustqc_preseq,   remainder: true)
-                .join(ch_rustqc_samtools, remainder: true)
                 .join(ch_rustqc_rseqc,    remainder: true)
                 .join(ch_rustqc_qualimap, remainder: true)
                 .map(collapseAgg)

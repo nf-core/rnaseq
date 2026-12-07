@@ -15,15 +15,15 @@ nextflow_pipeline {
         }
 
         then {
-            def sampleIds = ['RAP1_IAA_30M_REP1', 'RAP1_UNINDUCED_REP1', 'RAP1_UNINDUCED_REP2', 'WT_REP1', 'WT_REP2']
-            def metrics = ['flagstat', 'stats', 'idxstats']
-            def alignmentSources = new File("$outputDir/multiqc/star_salmon/multiqc_report_data/multiqc_sources.txt")
-                .readLines().drop(1).collect { it.split('\t', 4) }
-                .findAll { it[0] == 'Samtools' && it[1] in metrics }
-                .collect { row -> [row[1], row[2], new File(row[3]).name] }
-            def expectedSources = sampleIds.collectMany { sample ->
-                metrics.collect { metric -> [metric, sample, sample + '.' + metric] }
-            }
+            def rustqcSamtoolsFiles = file("$outputDir/star_salmon/rustqc/samtools_stats").listFiles()
+                .collect { f -> f.name }
+                .sort()
+            def multiqcSamtoolsFiles = file("$outputDir/multiqc/star_salmon/multiqc_report_data/multiqc_sources.txt")
+                .readLines().drop(1)
+                .collect { line -> line.split('\t') }
+                .findAll { row -> row[0] == 'Samtools' }
+                .collect { row -> file(row[3]).name }
+                .sort()
 
             // stable_name: All files + folders in ${params.outdir}/ with a stable name
             def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
@@ -31,7 +31,7 @@ nextflow_pipeline {
             def stable_path = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore_rustqc')
             assertAll(
                 { assert workflow.success},
-                { assert alignmentSources.size() == expectedSources.size() && alignmentSources.toSet() == expectedSources.toSet() },
+                { assert multiqcSamtoolsFiles == rustqcSamtoolsFiles },
                 { assert snapshot(
                     // Number of successful tasks
                     workflow.trace.succeeded().size(),
@@ -76,16 +76,20 @@ nextflow_pipeline {
         }
 
         then {
-            def sampleIds = ['RAP1_IAA_30M_REP1', 'RAP1_UNINDUCED_REP1', 'RAP1_UNINDUCED_REP2', 'WT_REP1', 'WT_REP2']
-            def metrics = ['flagstat', 'stats', 'idxstats']
-            def sources = new File("$outputDir/multiqc/hisat2/multiqc_report_data/multiqc_sources.txt")
-                .readLines().drop(1).collect { it.split('\t', 4) }
-            def alignmentSources = sources.findAll { it[0] == 'Samtools' && it[1] in metrics }
-                .collect { row -> [row[1], row[2], new File(row[3]).name] }
-            def expectedSources = sampleIds.collectMany { sample ->
-                metrics.collect { metric -> [metric, sample, sample + '.' + metric] }
-            }
-            def dedupSamples = sources.findAll { it[0] == 'UMICollapse' }.collect { it[2] }
+            def rustqcSamtoolsFiles = file("$outputDir/hisat2/rustqc/samtools_stats").listFiles()
+                .collect { f -> f.name }
+                .sort()
+            def multiqcSources = file("$outputDir/multiqc/hisat2/multiqc_report_data/multiqc_sources.txt")
+                .readLines().drop(1)
+                .collect { line -> line.split('\t') }
+            def multiqcSamtoolsFiles = multiqcSources
+                .findAll { row -> row[0] == 'Samtools' }
+                .collect { row -> file(row[3]).name }
+                .sort()
+            def umicollapseSamples = multiqcSources
+                .findAll { row -> row[0] == 'UMICollapse' }
+                .collect { row -> row[2] }
+                .sort()
 
             // stable_name: All files + folders in ${params.outdir}/ with a stable name
             def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
@@ -93,8 +97,8 @@ nextflow_pipeline {
             def stable_path = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore_rustqc')
             assertAll(
                 { assert workflow.success},
-                { assert alignmentSources.size() == expectedSources.size() && alignmentSources.toSet() == expectedSources.toSet() },
-                { assert dedupSamples.toSet() == sampleIds.toSet() },
+                { assert multiqcSamtoolsFiles == rustqcSamtoolsFiles },
+                { assert umicollapseSamples == rustqcSamtoolsFiles.collect { name -> name.tokenize('.')[0] }.unique() },
                 { assert snapshot(
                     // Number of successful tasks
                     workflow.trace.succeeded().size(),

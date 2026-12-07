@@ -420,9 +420,13 @@
                 "star_salmon/samtools_stats/SALM_REP2.sorted.bam.idxstats",
                 "star_salmon/samtools_stats/SALM_REP2.sorted.bam.stats",
                 "trimgalore",
+                "trimgalore/SALM_REP1_trimmed_1.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP1_trimmed_1.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP1_trimmed_2.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP1_trimmed_2.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP2_trimmed_1.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP2_trimmed_1.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP2_trimmed_2.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP2_trimmed_2.fastq.gz_trimming_report.txt"
             ],
             [
@@ -875,9 +879,13 @@
                 "pipeline_info",
                 "pipeline_info/nf_core_rnaseq_software_mqc_versions.yml",
                 "trimgalore",
+                "trimgalore/SALM_REP1_trimmed_1.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP1_trimmed_1.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP1_trimmed_2.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP1_trimmed_2.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP2_trimmed_1.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP2_trimmed_1.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP2_trimmed_2.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP2_trimmed_2.fastq.gz_trimming_report.txt"
             ],
             [
@@ -1087,9 +1095,13 @@
                 "pipeline_info",
                 "pipeline_info/nf_core_rnaseq_software_mqc_versions.yml",
                 "trimgalore",
+                "trimgalore/SALM_REP1_trimmed_1.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP1_trimmed_1.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP1_trimmed_2.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP1_trimmed_2.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP2_trimmed_1.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP2_trimmed_1.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP2_trimmed_2.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP2_trimmed_2.fastq.gz_trimming_report.txt"
             ],
             [
@@ -1282,9 +1294,13 @@
                 "star_salmon/samtools_stats/SALM_REP2.sorted.bam.idxstats",
                 "star_salmon/samtools_stats/SALM_REP2.sorted.bam.stats",
                 "trimgalore",
+                "trimgalore/SALM_REP1_trimmed_1.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP1_trimmed_1.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP1_trimmed_2.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP1_trimmed_2.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP2_trimmed_1.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP2_trimmed_1.fastq.gz_trimming_report.txt",
+                "trimgalore/SALM_REP2_trimmed_2.fastq.gz_trimming_report.json",
                 "trimgalore/SALM_REP2_trimmed_2.fastq.gz_trimming_report.txt"
             ],
             [

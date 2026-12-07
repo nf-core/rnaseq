@@ -37,7 +37,7 @@ star_rsem/*.stat/*.{cnt,model,theta}
 star_rsem/*.{genes,isoforms}.results
 star_rsem/log/*.log
 star_{salmon,rsem}/log/*.Log.{final.out,out,progress.out}
-trimgalore/*fastq.gz_trimming_report.txt
+trimgalore/*fastq.gz_trimming_report.{txt,json}
 umitools/*.umi_extract.log
 {hisat2,star_rsem,star_salmon,bowtie2_salmon}/*.{bam,bam.bai}
 {hisat2,star_rsem,star_salmon,bowtie2_salmon}/bigwig/*.bigWig
@@ -197,7 +197,7 @@ umitools/*.umi_extract.log
 */salmon/*/logs/salmon_quant.log
 */salmon/*/quant.genes.sf
 */salmon/*/quant.sf
-**/*_trimming_report.txt
+**/*_trimming_report.{txt,json}
 {salmon,star_rsem,star_salmon,bowtie2_salmon}/deseq2_qc/R_sessionInfo.log
 {salmon,star_rsem,star_salmon,bowtie2_salmon}/deseq2_qc/deseq2.dds.RData
 {salmon,star_rsem,star_salmon,bowtie2_salmon}/deseq2_qc/deseq2.pca.vals.txt

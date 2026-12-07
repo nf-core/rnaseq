@@ -15,14 +15,17 @@ nextflow_pipeline {
         }
 
         then {
-            def rustqcSamtoolsFiles = file("$outputDir/star_salmon/rustqc/samtools_stats").listFiles()
+            def finalSamtoolsFiles = (file("$outputDir/star_salmon/samtools_stats").listFiles() ?: [])
                 .collect { f -> f.name }
+                .findAll { name -> name.contains('.markdup.sorted.bam.') }
                 .sort()
-            def multiqcSamtoolsFiles = file("$outputDir/multiqc/star_salmon/multiqc_report_data/multiqc_sources.txt")
-                .readLines().drop(1)
+            def multiqcSources = file("$outputDir/multiqc/star_salmon/multiqc_report_data/multiqc_sources.txt").readLines()
                 .collect { line -> line.split('\t') }
-                .findAll { row -> row[0] == 'Samtools' }
-                .collect { row -> file(row[3]).name }
+            def sourceHeader = multiqcSources[0].toList()
+            def multiqcSamtoolsFiles = multiqcSources.drop(1)
+                .findAll { row -> row[sourceHeader.indexOf('Module')] == 'Samtools' }
+                .collect { row -> file(row[sourceHeader.indexOf('Source')]).name }
+                .unique()
                 .sort()
 
             // stable_name: All files + folders in ${params.outdir}/ with a stable name
@@ -31,7 +34,8 @@ nextflow_pipeline {
             def stable_path = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore_rustqc')
             assertAll(
                 { assert workflow.success},
-                { assert multiqcSamtoolsFiles == rustqcSamtoolsFiles },
+                { assert finalSamtoolsFiles },
+                { assert multiqcSamtoolsFiles == finalSamtoolsFiles },
                 { assert snapshot(
                     // Number of successful tasks
                     workflow.trace.succeeded().size(),
@@ -76,20 +80,20 @@ nextflow_pipeline {
         }
 
         then {
-            def rustqcSamtoolsFiles = file("$outputDir/hisat2/rustqc/samtools_stats").listFiles()
+            def finalSamtoolsFiles = (file("$outputDir/hisat2/samtools_stats").listFiles() ?: [])
                 .collect { f -> f.name }
+                .findAll { name -> name.contains('.umi_dedup.sorted.bam.') }
                 .sort()
-            def multiqcSources = file("$outputDir/multiqc/hisat2/multiqc_report_data/multiqc_sources.txt")
-                .readLines().drop(1)
+            def multiqcSources = file("$outputDir/multiqc/hisat2/multiqc_report_data/multiqc_sources.txt").readLines()
                 .collect { line -> line.split('\t') }
-            def multiqcSamtoolsFiles = multiqcSources
-                .findAll { row -> row[0] == 'Samtools' }
-                .collect { row -> file(row[3]).name }
+            def sourceHeader = multiqcSources[0].toList()
+            def moduleRows = { module -> multiqcSources.drop(1).findAll { row -> row[sourceHeader.indexOf('Module')] == module } }
+            def multiqcSamtoolsFiles = moduleRows('Samtools')
+                .collect { row -> file(row[sourceHeader.indexOf('Source')]).name }
+                .unique()
                 .sort()
-            def umicollapseSamples = multiqcSources
-                .findAll { row -> row[0] == 'UMICollapse' }
-                .collect { row -> row[2] }
-                .sort()
+            def samtoolsSamples = moduleRows('Samtools').collect { row -> row[sourceHeader.indexOf('Sample Name')] }.unique().sort()
+            def umicollapseSamples = moduleRows('UMICollapse').collect { row -> row[sourceHeader.indexOf('Sample Name')] }.unique().sort()
 
             // stable_name: All files + folders in ${params.outdir}/ with a stable name
             def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
@@ -97,8 +101,9 @@ nextflow_pipeline {
             def stable_path = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore_rustqc')
             assertAll(
                 { assert workflow.success},
-                { assert multiqcSamtoolsFiles == rustqcSamtoolsFiles },
-                { assert umicollapseSamples == rustqcSamtoolsFiles.collect { name -> name.tokenize('.')[0] }.unique() },
+                { assert finalSamtoolsFiles },
+                { assert multiqcSamtoolsFiles == finalSamtoolsFiles },
+                { assert umicollapseSamples == samtoolsSamples },
                 { assert snapshot(
                     // Number of successful tasks
                     workflow.trace.succeeded().size(),

@@ -436,7 +436,7 @@ RustQC support is experimental. We recommend trialling it alongside the default 
 
 RustQC replaces the following tools: dupRadar, featureCounts (biotype QC), RSeQC (bam_stat, infer_experiment, read_distribution, read_duplication, junction_annotation, junction_saturation, inner_distance, TIN), Preseq, Qualimap, and SAMtools stats/flagstat/idxstats.
 
-To enable RustQC, use the `--use_rustqc` flag. The individual tools listed above are automatically skipped, apart from SAMtools stats/flagstat/idxstats, which still run and are published while the MultiQC report uses RustQC's versions:
+To enable RustQC, use the `--use_rustqc` flag. The individual tools listed above are automatically skipped, apart from SAMtools stats/flagstat/idxstats, which still run and feed the MultiQC report. RustQC's versions are published under `rustqc/samtools_stats/`:
 
 ```bash
 nextflow run nf-core/rnaseq \

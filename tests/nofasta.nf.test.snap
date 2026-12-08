@@ -1,7 +1,7 @@
 {
     "Params: no fasta": {
         "content": [
-            34,
+            39,
             {
                 "CAT_FASTQ": {
                     "cat": "9.5"
@@ -18,6 +18,9 @@
                 },
                 "EAUTILS_GTF2BED": {
                     "perl": "5.26.2"
+                },
+                "FASTQC": {
+                    "fastqc": "0.13.0"
                 },
                 "FQ_LINT": {
                     "fq": "0.12.0"
@@ -386,7 +389,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,9fd642bdd1da354f296bb8092205608f",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,0758257b497283b1ef28171e694db6db",
                 "multiqc_citations.txt:md5,bfa3f528994b58e4bf2e62a89b36a8b9",
-                "multiqc_fastqc_fastqc_raw.txt:md5,dc09d581dcfaff3d09b63a21af1dcfd4",
+                "multiqc_fastqc_fastqc_raw.txt:md5,46e017b5949b50883831bc40f06a1a1d",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,8dd64e709b753ed613bfdc77d43aae20",
                 "multiqc_trim_galore.txt:md5,2f0fa023d6fa8eeab67f39dbf02be118",
                 "trim_galore_adapter_length_plot.txt:md5,1e34e26fac0fd53e9ffa49805862d547",

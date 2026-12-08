@@ -113,8 +113,6 @@ You will see subdirectories here based on the stage of preprocessing for the fil
 
 :::note
 The FastQC plots in this directory are generated relative to the raw, input reads. They may contain adapter sequence and regions of low quality. To see how your reads look after adapter and quality trimming please refer to the FastQC reports in the `trimgalore/fastqc/` directory.
-
-When Trim Galore trims the reads, it writes these raw reports itself (`--fastqc_raw`); the separate FastQC process writes them with `--skip_trimming` or when UMIs are extracted before trimming. Reports written by Trim Galore keep its input name inside (for example `WT_REP1_trimmed_1_raw`).
 :::
 
 </details>

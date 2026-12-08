@@ -1,13 +1,16 @@
 {
     "Params: --aligner star_salmon --prokaryotic": {
         "content": [
-            48,
+            50,
             {
                 "CUSTOM_GTFFILTER": {
                     "python": "3.14.5"
                 },
                 "CUSTOM_TX2GENE": {
                     "python": "3.10.4"
+                },
+                "FASTQC": {
+                    "fastqc": "0.13.0"
                 },
                 "FQ_LINT": {
                     "fq": "0.12.0"
@@ -449,7 +452,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,fe8a0c5d299e6e9972c8605e9fc8a022",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,5413485383af9f009c86ad014cb1b026",
                 "multiqc_citations.txt:md5,3f0db14de2a149024db7b7bc5839565d",
-                "multiqc_fastqc_fastqc_raw.txt:md5,8fe0f0afafedbfc44ac8a0fe9b4c179f",
+                "multiqc_fastqc_fastqc_raw.txt:md5,c68402a0a316d35f85cae4a29b13ba3c",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,b08a9c0737689c82dff4eaf511bab274",
                 "multiqc_samtools_idxstats.txt:md5,6949b8e77b72655f069f7ffd9a298d68",
                 "multiqc_strand_check_composition_bargraph.txt:md5,a9dfa9875799864f6add4d606af11617",
@@ -491,7 +494,7 @@
     },
     "Params: --aligner bowtie2_salmon --gffread_transcript_fasta (-k 200 multimapping)": {
         "content": [
-            46,
+            48,
             {
                 "BOWTIE2_ALIGN": {
                     "bowtie2": "2.5.5",
@@ -506,6 +509,9 @@
                 },
                 "CUSTOM_TX2GENE": {
                     "python": "3.10.4"
+                },
+                "FASTQC": {
+                    "fastqc": "0.13.0"
                 },
                 "FQ_LINT": {
                     "fq": "0.12.0"
@@ -921,7 +927,7 @@
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,5413485383af9f009c86ad014cb1b026",
                 "multiqc_bowtie2_bowtie2_alignment.txt:md5,d2f10759fadaaa79f7cb4ceb9f6c10de",
                 "multiqc_citations.txt:md5,a4da61f613d3dfae37153b0e5652b15e",
-                "multiqc_fastqc_fastqc_raw.txt:md5,8fe0f0afafedbfc44ac8a0fe9b4c179f",
+                "multiqc_fastqc_fastqc_raw.txt:md5,c68402a0a316d35f85cae4a29b13ba3c",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,b08a9c0737689c82dff4eaf511bab274",
                 "multiqc_samtools_idxstats.txt:md5,3c5601429d85e11395c354db24a1a8ac",
                 "multiqc_trim_galore.txt:md5,2242edd2abca6f1751ea516c8e3bab2f",
@@ -944,7 +950,7 @@
     },
     "Params: --aligner bowtie2_salmon --gffread_transcript_fasta (-k 200 multimapping) - stub": {
         "content": [
-            46,
+            48,
             {
                 "BOWTIE2_ALIGN": {
                     "bowtie2": "2.5.5",
@@ -959,6 +965,9 @@
                 },
                 "CUSTOM_TX2GENE": {
                     "python": "3.10.4"
+                },
+                "FASTQC": {
+                    "fastqc": "0.13.0"
                 },
                 "FQ_LINT": {
                     "fq": "0.12.0"
@@ -1077,6 +1086,10 @@
                 "bowtie2_salmon/samtools_stats/SALM_REP2.sorted.bam.stats",
                 "fastqc",
                 "fastqc/raw",
+                "fastqc/raw/SALM_REP1_raw.html",
+                "fastqc/raw/SALM_REP1_raw.zip",
+                "fastqc/raw/SALM_REP2_raw.html",
+                "fastqc/raw/SALM_REP2_raw.zip",
                 "fastqc/trim",
                 "fq_lint",
                 "fq_lint/raw",
@@ -1125,13 +1138,16 @@
     },
     "Params: --aligner star_salmon --prokaryotic - stub": {
         "content": [
-            48,
+            50,
             {
                 "CUSTOM_GTFFILTER": {
                     "python": "3.14.5"
                 },
                 "CUSTOM_TX2GENE": {
                     "python": "3.10.4"
+                },
+                "FASTQC": {
+                    "fastqc": "0.13.0"
                 },
                 "FQ_LINT": {
                     "fq": "0.12.0"
@@ -1210,6 +1226,10 @@
             [
                 "fastqc",
                 "fastqc/raw",
+                "fastqc/raw/SALM_REP1_raw.html",
+                "fastqc/raw/SALM_REP1_raw.zip",
+                "fastqc/raw/SALM_REP2_raw.html",
+                "fastqc/raw/SALM_REP2_raw.zip",
                 "fastqc/trim",
                 "fq_lint",
                 "fq_lint/raw",

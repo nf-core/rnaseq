@@ -1,3 +1,1 @@
 * @nf-core/rnaseq
-*.nf.test* @nf-core/rnaseq @nf-core/nf-test
-.github/workflows/ @nf-core/rnaseq @nf-core/a-team

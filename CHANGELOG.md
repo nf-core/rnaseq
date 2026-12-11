@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PR #2012](https://github.com/nf-core/rnaseq/pull/2012) - Switch to larger GPU runners for CI to avoid OOM errors
 - [PR #2019](https://github.com/nf-core/rnaseq/pull/2019) - Publish Trim Galore's JSON trimming report next to the text report in `trimgalore/`
 - [PR #2021](https://github.com/nf-core/rnaseq/pull/2021) - Add a CODEOWNERS file so changes need a maintainer's review
-- [PR #NNNN](https://github.com/nf-core/rnaseq/pull/NNNN) - Update the Trim Galore docs for Trim Galore 2.x and correct the FastQC output folders
+- [PR #2023](https://github.com/nf-core/rnaseq/pull/2023) - Update the Trim Galore docs for Trim Galore 2.x and correct the FastQC output folders
 
 ### Software dependencies
 

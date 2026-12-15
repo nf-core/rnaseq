@@ -5,22 +5,6 @@
             [
                 "fastqc",
                 "fastqc/trim",
-                "fastqc/trim/RAP1_IAA_30M_REP1_trimmed_1_val_1_fastqc.html",
-                "fastqc/trim/RAP1_IAA_30M_REP1_trimmed_1_val_1_fastqc.zip",
-                "fastqc/trim/RAP1_IAA_30M_REP1_trimmed_2_val_2_fastqc.html",
-                "fastqc/trim/RAP1_IAA_30M_REP1_trimmed_2_val_2_fastqc.zip",
-                "fastqc/trim/RAP1_UNINDUCED_REP1_trimmed_trimmed_fastqc.html",
-                "fastqc/trim/RAP1_UNINDUCED_REP1_trimmed_trimmed_fastqc.zip",
-                "fastqc/trim/RAP1_UNINDUCED_REP2_trimmed_trimmed_fastqc.html",
-                "fastqc/trim/RAP1_UNINDUCED_REP2_trimmed_trimmed_fastqc.zip",
-                "fastqc/trim/WT_REP1_trimmed_1_val_1_fastqc.html",
-                "fastqc/trim/WT_REP1_trimmed_1_val_1_fastqc.zip",
-                "fastqc/trim/WT_REP1_trimmed_2_val_2_fastqc.html",
-                "fastqc/trim/WT_REP1_trimmed_2_val_2_fastqc.zip",
-                "fastqc/trim/WT_REP2_trimmed_1_val_1_fastqc.html",
-                "fastqc/trim/WT_REP2_trimmed_1_val_1_fastqc.zip",
-                "fastqc/trim/WT_REP2_trimmed_2_val_2_fastqc.html",
-                "fastqc/trim/WT_REP2_trimmed_2_val_2_fastqc.zip",
                 "fq_lint",
                 "fq_lint/raw",
                 "fq_lint/raw/RAP1_IAA_30M_REP1.fq_lint.txt",
@@ -73,10 +57,10 @@
                 "WT_REP2_trimmed_2_val_2.fq.gz:md5,e02a4c874bf849b56ca60e07bbca722a"
             ]
         ],
-        "timestamp": "2026-10-06T10:30:53.818592246",
+        "timestamp": "2026-12-15T10:13:10.229874704",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "25.10.4"
         }
     }
 }
